@@ -1,0 +1,7 @@
+.pin-cell{
+  aspect-ratio: 1/1.2; border-radius: 10px;
+  background: linear-gradient(160deg, #FFE0EC, #FFB8CE);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 0.65rem; color:#B94A73; text-align:center; font-weight:700; padding:6px;
+}
+.pin-cell img{ width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
