@@ -72,7 +72,66 @@
     transition: all .2s ease;
   }
   nav ul a:hover, nav ul a:focus-visible{ color: var(--pink-deeper); border-bottom-color: var(--pink-deep); }
-  .menu-toggle{ display:none; background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--pink-deeper); }
+  .menu-toggle{ display:none; background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--pink-deeper); transition: transform .2s ease; }
+  .menu-toggle[aria-expanded="true"]{ transform: rotate(90deg); }
+
+  /* ---------- mobile dropdown menu ---------- */
+  .mobile-menu{
+    display:none; max-height:0; overflow:hidden; opacity:0;
+    transition: max-height .3s ease, opacity .25s ease, padding .3s ease;
+    border-top: 2px dashed var(--border-soft);
+  }
+  .mobile-menu.open{ max-height: 600px; opacity:1; }
+  .mobile-menu .wrap{ padding-top: 18px; padding-bottom: 18px; }
+  .mobile-menu ul{ list-style:none; display:grid; gap: 4px; margin-bottom: 18px; }
+  .mobile-menu ul a{
+    display:block; font-weight:700; font-size: 1.02rem; color: var(--plum);
+    padding: 10px 14px; border-radius: 12px; transition: background .2s ease, color .2s ease;
+  }
+  .mobile-menu ul a:hover, .mobile-menu ul a:focus-visible{ background: var(--pink-card); color: var(--pink-deeper); }
+  .mobile-search{
+    display:flex; align-items:center; gap:10px; background: var(--cream);
+    border: 1.5px solid var(--border-soft); border-radius: 999px; padding: 10px 16px;
+    margin-bottom: 18px;
+  }
+  .mobile-search input{
+    border:none; background:transparent; outline:none; flex:1;
+    font-family:'Quicksand', sans-serif; font-size: 0.95rem; color: var(--plum);
+  }
+  .mobile-search button{
+    background:none; border:none; cursor:pointer; color: var(--pink-deeper); font-size: 1.05rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mobile-menu .socials{ display:flex; gap: 12px; }
+  .mobile-menu .socials a{
+    width: 38px; height:38px; border-radius:50%; background: var(--pink-card);
+    display:flex; align-items:center; justify-content:center; transition: background .2s ease, transform .15s ease;
+  }
+  .mobile-menu .socials a:hover{ background: var(--pink-deep); transform: translateY(-2px); }
+  .mobile-menu .socials a svg{ width:18px; height:18px; }
+  @media (min-width: 861px){ .mobile-menu{ display:none !important; } }
+
+  /* ---------- lightbox ---------- */
+  img.zoomable{ cursor: zoom-in; }
+  .lightbox-overlay{
+    position: fixed; inset:0; z-index: 300; background: rgba(30,14,20,0.85);
+    display:none; align-items:center; justify-content:center; padding: 40px 20px;
+    animation: overlayFade .2s ease;
+  }
+  .lightbox-overlay.open{ display:flex; }
+  .lightbox-overlay img{
+    max-width: 100%; max-height: 85vh; border-radius: 12px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    animation: modalPop .25s ease;
+  }
+  .lightbox-close{
+    position: fixed; top: 22px; right: 26px;
+    width: 42px; height: 42px; border-radius:50%;
+    background: rgba(255,255,255,0.15); border: none; color:#fff;
+    font-size: 1.15rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: background .2s ease, transform .15s ease;
+  }
+  .lightbox-close:hover{ background: var(--pink-deep); transform: rotate(90deg); }
 
   /* ---------- hero ---------- */
   .hero{ position: relative; padding: 70px 0 60px; overflow: hidden; }
@@ -359,7 +418,46 @@
         <li><a href="#contact">Say Hi</a></li>
       </ul>
     </nav>
-    <button class="menu-toggle" aria-label="Menu">☰</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="wrap">
+      <form class="mobile-search" id="mobileSearchForm" role="search">
+        <button type="submit" aria-label="Search">🔍</button>
+        <input type="text" placeholder="Search the blog…" aria-label="Search the blog">
+      </form>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#loves">Things I Love</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#contact">Say Hi</a></li>
+      </ul>
+      <div class="socials">
+        <a href="https://www.instagram.com/yl_raiii" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="igGradientMobile" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFDD55"/>
+                <stop offset="25%" stop-color="#FF543E"/>
+                <stop offset="55%" stop-color="#C837AB"/>
+                <stop offset="100%" stop-color="#5851DB"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGradientMobile)"/>
+            <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="4" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <circle cx="17" cy="7" r="1.1" fill="#fff"/>
+          </svg>
+        </a>
+        <a href="https://www.facebook.com/sittierainisah.yahyalominog" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#1877F2"/>
+            <path fill="#fff" d="M15.5 12.5h-2.2V20h-3v-7.5H8.5v-2.6h1.8V8.3c0-1.8 1.1-3.3 3.6-3.3h2.2v2.5h-1.4c-.7 0-.9.3-.9.9v1.5h2.3l-.3 2.6z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -384,7 +482,7 @@
       <div class="sticker s1">✰ hello!</div>
       <div class="polaroid">
         <div class="tape"></div>
-        <img class="ph-photo" src="hero-photo.jpg" alt="A photo of the blog owner">
+        <img class="ph-photo zoomable" src="hero-photo.jpg" alt="A photo of the blog owner">
         <figcaption>me, being me 💕</figcaption>
       </div>
       <div class="sticker s2">est. 2026</div>
@@ -396,7 +494,7 @@
 
 <section class="about-band" id="about">
   <div class="wrap about-inner">
-    <div class="about-photo"><img src="about-photo.jpg" alt="A photo of the blog owner"></div>
+    <div class="about-photo"><img class="zoomable" src="about-photo.jpg" alt="A photo of the blog owner"></div>
     <div>
       <div class="eyebrow">about me ♡</div>
       <h2>Soft-hearted, a little playful, always trying my best</h2>
@@ -479,7 +577,7 @@
     <div class="content-grid">
       <div>
         <article class="post-card">
-          <div class="post-thumb"><img src="post-life.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-thumb"><img class="zoomable" src="post-life.jpg" alt="A photo of the blog owner"></div>
           <div class="post-body">
             <div class="post-meta">Life</div>
             <h3>🌷 My Life So Far</h3>
@@ -506,7 +604,7 @@
         </template>
 
         <article class="post-card">
-          <div class="post-thumb"><img src="post-goals.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-thumb"><img class="zoomable" src="post-goals.jpg" alt="A photo of the blog owner"></div>
           <div class="post-body">
             <div class="post-meta">Goals</div>
             <h3>My Goals for This School Year (and Beyond)</h3>
@@ -553,7 +651,7 @@
         </template>
 
         <article class="post-card">
-          <div class="post-thumb"><img src="post-smile.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-thumb"><img class="zoomable" src="post-smile.jpg" alt="A photo of the blog owner"></div>
           <div class="post-body">
             <div class="post-meta">Genuinely Happy</div>
             <h3>🎀 5 Things That Made Me Smile This Week</h3>
@@ -629,18 +727,23 @@
         <div class="widget">
           <h4>📌 Pinned Lately</h4>
           <div class="pin-grid">
-            <div class="pin-cell"><img src="pin-1.jpg" alt="Pinned photo 1"></div>
-            <div class="pin-cell"><img src="pin-2.jpg" alt="Pinned photo 2"></div>
-            <div class="pin-cell"><img src="pin-3.jpg" alt="Pinned photo 3"></div>
-            <div class="pin-cell"><img src="pin-4.jpg" alt="Pinned photo 4"></div>
-            <div class="pin-cell"><img src="pin-5.jpg" alt="Pinned photo 5"></div>
-            <div class="pin-cell"><img src="pin-6.png" alt="Pinned photo 6"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-1.jpg" alt="Pinned photo 1"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-2.jpg" alt="Pinned photo 2"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-3.jpg" alt="Pinned photo 3"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-4.jpg" alt="Pinned photo 4"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-5.jpg" alt="Pinned photo 5"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-6.png" alt="Pinned photo 6"></div>
           </div>
         </div>
       </aside>
     </div>
   </div>
 </section>
+
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
 
 <div class="modal-overlay" id="postModalOverlay">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitleTarget">
@@ -731,6 +834,85 @@
 
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && overlay.classList.contains('open')) closePost();
+  });
+
+  /* ---------- lightbox (click image to view full photo) ---------- */
+  const lightboxOverlay = document.getElementById('lightboxOverlay');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxClose = document.getElementById('lightboxClose');
+
+  function openLightbox(src, alt){
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || '';
+    lightboxOverlay.classList.add('open');
+    document.body.classList.add('modal-locked');
+    lightboxClose.focus();
+  }
+
+  function closeLightbox(){
+    lightboxOverlay.classList.remove('open');
+    document.body.classList.remove('modal-locked');
+    lightboxImg.src = '';
+  }
+
+  document.querySelectorAll('img.zoomable').forEach(function(img){
+    img.addEventListener('click', function(){
+      openLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+    });
+  });
+
+  lightboxClose.addEventListener('click', closeLightbox);
+
+  lightboxOverlay.addEventListener('click', function(e){
+    if(e.target === lightboxOverlay) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && lightboxOverlay.classList.contains('open')) closeLightbox();
+  });
+
+  /* ---------- mobile menu toggle ---------- */
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileSearchForm = document.getElementById('mobileSearchForm');
+
+  function openMenu(){
+    mobileMenu.classList.add('open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'Close menu');
+    menuToggle.textContent = '✕';
+  }
+
+  function closeMenu(){
+    mobileMenu.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open menu');
+    menuToggle.textContent = '☰';
+  }
+
+  menuToggle.addEventListener('click', function(){
+    if(mobileMenu.classList.contains('open')){
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', closeMenu);
+  });
+
+  mobileSearchForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const query = mobileSearchForm.querySelector('input').value.trim();
+    if(query){
+      alert('Searching for: ' + query);
+    }
+    closeMenu();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
   });
 </script>
 
