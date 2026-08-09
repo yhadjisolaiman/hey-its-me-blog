@@ -66,50 +66,31 @@
     box-shadow: 0 0 0 4px #FFE9C2;
   }
   nav ul{ list-style:none; display:flex; gap: 28px; }
+  nav ul li{ position: relative; }
   nav ul a{
     font-weight: 600; font-size: 0.95rem; color: var(--plum-soft);
-    padding: 6px 4px; border-bottom: 2px solid transparent;
+    padding: 8px 14px; border-radius: 999px; display:inline-block;
     transition: all .2s ease;
   }
-  nav ul a:hover, nav ul a:focus-visible{ color: var(--pink-deeper); border-bottom-color: var(--pink-deep); }
-  .menu-toggle{ display:none; background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--pink-deeper); transition: transform .2s ease; }
-  .menu-toggle[aria-expanded="true"]{ transform: rotate(90deg); }
+  nav ul a:hover, nav ul a:focus-visible{ color: var(--pink-deeper); background: var(--pink-card); }
+  nav ul a.active-link{ color: var(--pink-deeper); background: var(--pink-card); font-weight: 700; }
 
-  /* ---------- mobile dropdown menu ---------- */
-  .mobile-menu{
-    display:none; max-height:0; overflow:hidden; opacity:0;
-    transition: max-height .3s ease, opacity .25s ease, padding .3s ease;
-    border-top: 2px dashed var(--border-soft);
+  /* desktop-only hover preview cards */
+  .nav-preview{
+    position: absolute; top: calc(100% + 10px); left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    width: 220px; background: #fff; border: 1.5px solid var(--border-soft);
+    border-radius: 14px; padding: 14px 16px; box-shadow: 0 16px 30px var(--shadow-pink);
+    font-size: 0.82rem; color: var(--plum-soft); text-align:center; line-height: 1.45;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    z-index: 60;
   }
-  .mobile-menu.open{ max-height: 600px; opacity:1; }
-  .mobile-menu .wrap{ padding-top: 18px; padding-bottom: 18px; }
-  .mobile-menu ul{ list-style:none; display:grid; gap: 4px; margin-bottom: 18px; }
-  .mobile-menu ul a{
-    display:block; font-weight:700; font-size: 1.02rem; color: var(--plum);
-    padding: 10px 14px; border-radius: 12px; transition: background .2s ease, color .2s ease;
+  .nav-preview-emoji{ display:block; font-size: 1.3rem; margin-bottom: 6px; }
+  nav ul li:hover .nav-preview,
+  nav ul li:focus-within .nav-preview{
+    opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto;
   }
-  .mobile-menu ul a:hover, .mobile-menu ul a:focus-visible{ background: var(--pink-card); color: var(--pink-deeper); }
-  .mobile-search{
-    display:flex; align-items:center; gap:10px; background: var(--cream);
-    border: 1.5px solid var(--border-soft); border-radius: 999px; padding: 10px 16px;
-    margin-bottom: 18px;
-  }
-  .mobile-search input{
-    border:none; background:transparent; outline:none; flex:1;
-    font-family:'Quicksand', sans-serif; font-size: 0.95rem; color: var(--plum);
-  }
-  .mobile-search button{
-    background:none; border:none; cursor:pointer; color: var(--pink-deeper); font-size: 1.05rem;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .mobile-menu .socials{ display:flex; gap: 12px; }
-  .mobile-menu .socials a{
-    width: 38px; height:38px; border-radius:50%; background: var(--pink-card);
-    display:flex; align-items:center; justify-content:center; transition: background .2s ease, transform .15s ease;
-  }
-  .mobile-menu .socials a:hover{ background: var(--pink-deep); transform: translateY(-2px); }
-  .mobile-menu .socials a svg{ width:18px; height:18px; }
-  @media (min-width: 861px){ .mobile-menu{ display:none !important; } }
+  @media (max-width: 860px){ .nav-preview{ display:none; } }
 
   /* ---------- lightbox ---------- */
   img.zoomable{ cursor: zoom-in; }
@@ -215,6 +196,106 @@
     background-size: 24px 26px; background-repeat: repeat-x; background-position: top;
   }
   .scallop.flip{ transform: rotate(180deg); }
+
+  /* ---------- paged sections ---------- */
+  .page{ display:none; }
+  .page.active{ display:block; animation: pageFade .35s ease; }
+  @keyframes pageFade{ from{ opacity:0; transform: translateY(8px); } to{ opacity:1; transform: translateY(0); } }
+
+  /* ---------- bottom tab bar (mobile only) ---------- */
+  .bottom-nav{ display:none; }
+  @media (max-width: 860px){
+    .bottom-nav{
+      display:flex; position: fixed; left:0; right:0; bottom:0; z-index: 80;
+      background: rgba(255,251,248,0.96); backdrop-filter: blur(10px);
+      border-top: 2px dashed var(--border-soft);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 18px rgba(232,92,138,0.10);
+    }
+    .bottom-nav a{
+      flex:1; display:flex; flex-direction:column; align-items:center; gap: 3px;
+      padding: 7px 2px; border-radius: 14px; color: var(--plum-soft);
+      font-size: 0.68rem; font-weight: 700; transition: color .2s ease, background .2s ease;
+    }
+    .bn-icon{ font-size: 1.25rem; line-height:1; transition: transform .2s ease; }
+    .bottom-nav a.active-link{ color: var(--pink-deeper); background: var(--pink-card); }
+    .bottom-nav a.active-link .bn-icon{ transform: translateY(-2px) scale(1.08); }
+  }
+
+  .say-hi-socials{ display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+  .say-hi-socials a{
+    display:flex; align-items:center; gap:10px; background: var(--cream);
+    border: 1.5px solid var(--border-soft); border-radius: 999px; padding: 12px 22px;
+    font-weight:700; font-size:0.95rem; color: var(--plum-soft);
+    transition: background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .say-hi-socials a:hover{ background: var(--pink-card); color: var(--pink-deeper); transform: translateY(-2px); }
+
+  /* ---------- dedicated page extras ---------- */
+  .filter-row{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:36px; }
+  .filter-btn{
+    background: var(--cream); border: 1.5px solid var(--border-soft); color: var(--plum-soft);
+    padding: 9px 20px; border-radius: 999px; font-weight:700; font-size:0.85rem; cursor:pointer;
+    transition: all .2s ease; font-family:'Quicksand',sans-serif;
+  }
+  .filter-btn:hover{ background: var(--pink-card); color: var(--pink-deeper); }
+  .filter-btn.active{ background: var(--pink-deep); color:#fff; border-color: var(--pink-deep); }
+
+  .spotlight-card{
+    background: linear-gradient(135deg, var(--pink-card), #fff);
+    border: 2px dashed var(--pink-deep); border-radius: 22px;
+    padding: 28px; display:flex; gap:22px; align-items:center; margin-bottom:44px; flex-wrap:wrap;
+  }
+  .spotlight-emoji{ font-size: 3rem; line-height:1; }
+  .spotlight-card h4{ font-size:1.1rem; margin-bottom:6px; color: var(--pink-deeper); }
+  .spotlight-card p{ color: var(--plum-soft); font-size:0.92rem; margin:0; }
+  .spotlight-label{
+    display:inline-block; background: var(--pink-deep); color:#fff; font-weight:700;
+    font-size: 0.72rem; text-transform:uppercase; letter-spacing:0.05em;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+
+  .timeline{
+    list-style:none; display:grid; gap: 26px; margin: 6px 0 10px;
+    position:relative; padding-left: 28px; border-left: 3px dashed var(--pink-card);
+  }
+  .timeline li{ position:relative; }
+  .timeline li::before{
+    content:''; position:absolute; left:-35px; top:4px; width:14px; height:14px;
+    border-radius:50%; background: var(--pink-deep); box-shadow: 0 0 0 4px var(--pink-card);
+  }
+  .timeline h4{ font-size:1rem; color: var(--pink-deeper); margin-bottom:4px; }
+  .timeline p{ color: var(--plum-soft); font-size:0.92rem; }
+
+  .faq-item{
+    background: var(--cream); border: 1.5px solid var(--border-soft); border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 12px;
+  }
+  .faq-item summary{
+    cursor:pointer; font-weight:700; color: var(--pink-deeper);
+    font-family:'Fredoka',sans-serif; list-style:none;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::before{ content:'♡ '; }
+  .faq-item p{ margin-top:10px; color: var(--plum-soft); font-size:0.92rem; }
+
+  .guestbook{ margin-top: 54px; text-align:left; }
+  .guestbook h3{ text-align:center; margin-bottom: 18px; }
+  .guestbook-form{ display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; justify-content:center; }
+  .guestbook-form input{
+    padding: 12px 18px; border-radius: 999px; border: 1.5px solid var(--border-soft);
+    font-family:'Quicksand',sans-serif; font-size: 0.92rem; outline:none; background:var(--cream); color:var(--plum);
+  }
+  .guestbook-form input:focus{ border-color: var(--pink-deep); }
+  .guestbook-form input[name="name"]{ width: 160px; }
+  .guestbook-form input[name="message"]{ flex:1; min-width: 220px; }
+  .guestbook-list{ list-style:none; display:grid; gap: 12px; max-width: 560px; margin: 0 auto; }
+  .guestbook-list li{
+    background: var(--cream); border: 1.5px solid var(--border-soft); border-radius: 14px;
+    padding: 14px 18px; font-size: 0.92rem; color: var(--plum-soft);
+  }
+  .guestbook-list li strong{ color: var(--pink-deeper); }
+  .guestbook-empty{ text-align:center; color: var(--plum-soft); font-size: 0.9rem; }
 
   /* ---------- section shells ---------- */
   section{ padding: 64px 0; }
@@ -394,9 +475,29 @@
     .hero-grid, .about-inner, .content-grid{ grid-template-columns: 1fr; }
     .fav-grid{ grid-template-columns: repeat(2,1fr); }
     nav ul{ display:none; }
-    .menu-toggle{ display:block; }
     .post-card{ grid-template-columns: 1fr; }
     .post-thumb{ min-height: 140px; }
+    footer{ padding-bottom: calc(26px + 70px + env(safe-area-inset-bottom)); margin-top: 26px; }
+
+    .wrap{ padding: 0 20px; }
+    .hero{ padding: 28px 0 30px; }
+    .hero-grid{ gap: 30px; }
+    section{ padding: 34px 0; }
+    .section-head{ margin-bottom: 24px; }
+    .about-inner{ gap: 24px; }
+    .content-grid{ gap: 24px; }
+    .fav-grid{ gap: 14px; }
+    .timeline{ gap: 20px; }
+    .spotlight-card{ padding: 20px; margin-bottom: 30px; }
+    .guestbook{ margin-top: 38px; }
+
+    /* trim the placeholder photo blocks so they don't dominate the screen */
+    .polaroid-wrap{ margin-top: 6px; }
+    .polaroid{ width: min(240px, 78vw); padding: 12px 12px 36px; }
+    .sticker{ padding: 7px 11px; font-size: 0.75rem; }
+    .sticker.s1{ right: -6px; }
+    .sticker.s2{ left: -6px; }
+    .about-photo{ aspect-ratio: 4/3; max-width: 360px; margin: 0 auto; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -411,56 +512,41 @@
     <a href="#home" class="brand"><span class="dot"></span> Scroll to know rai</a>
     <nav>
       <ul>
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#loves">Things I Love</a></li>
-        <li><a href="#blog">Blog</a></li>
-        <li><a href="#contact">Say Hi</a></li>
+        <li>
+          <a href="#home">Home</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">🌸</span>Scroll through everything — my story, favorites, and blog, all in one place.</div>
+        </li>
+        <li>
+          <a href="#about">About</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">🧕</span>My journey, values, and a few fun facts about me.</div>
+        </li>
+        <li>
+          <a href="#loves">Things I Love</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">🎀</span>The full favorites list, filterable by category.</div>
+        </li>
+        <li>
+          <a href="#blog">Blog</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">📖</span>Every post so far — life, goals, and little happy moments.</div>
+        </li>
+        <li>
+          <a href="#contact">Say Hi</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">💌</span>Find my socials, leave a note, or ask a question.</div>
+        </li>
       </ul>
     </nav>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
-  </div>
-  <div class="mobile-menu" id="mobileMenu">
-    <div class="wrap">
-      <form class="mobile-search" id="mobileSearchForm" role="search">
-        <button type="submit" aria-label="Search">🔍</button>
-        <input type="text" placeholder="Search the blog…" aria-label="Search the blog">
-      </form>
-      <ul>
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#loves">Things I Love</a></li>
-        <li><a href="#blog">Blog</a></li>
-        <li><a href="#contact">Say Hi</a></li>
-      </ul>
-      <div class="socials">
-        <a href="https://www.instagram.com/yl_raiii" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="igGradientMobile" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#FFDD55"/>
-                <stop offset="25%" stop-color="#FF543E"/>
-                <stop offset="55%" stop-color="#C837AB"/>
-                <stop offset="100%" stop-color="#5851DB"/>
-              </linearGradient>
-            </defs>
-            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGradientMobile)"/>
-            <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="4" stroke="#fff" stroke-width="1.5" fill="none"/>
-            <circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.5" fill="none"/>
-            <circle cx="17" cy="7" r="1.1" fill="#fff"/>
-          </svg>
-        </a>
-        <a href="https://www.facebook.com/sittierainisah.yahyalominog" target="_blank" rel="noopener" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="20" height="20" rx="6" fill="#1877F2"/>
-            <path fill="#fff" d="M15.5 12.5h-2.2V20h-3v-7.5H8.5v-2.6h1.8V8.3c0-1.8 1.1-3.3 3.6-3.3h2.2v2.5h-1.4c-.7 0-.9.3-.9.9v1.5h2.3l-.3 2.6z"/>
-          </svg>
-        </a>
-      </div>
-    </div>
   </div>
 </header>
 
+<nav class="bottom-nav" id="bottomNav" aria-label="Primary">
+  <a href="#home"><span class="bn-icon">🏠</span><span class="bn-label">Home</span></a>
+  <a href="#about"><span class="bn-icon">🧕</span><span class="bn-label">About</span></a>
+  <a href="#loves"><span class="bn-icon">🎀</span><span class="bn-label">Loves</span></a>
+  <a href="#blog"><span class="bn-icon">📖</span><span class="bn-label">Blog</span></a>
+  <a href="#contact"><span class="bn-icon">💌</span><span class="bn-label">Say Hi</span></a>
+</nav>
+
+
+<div class="page active" id="page-home" data-page="home">
 <section class="hero" id="home">
   <div class="wrap hero-grid">
     <div>
@@ -739,6 +825,347 @@
     </div>
   </div>
 </section>
+</div>
+
+<div class="page" id="page-about" data-page="about">
+<section id="about-page" style="padding-top: 60px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">get to know me ♡</div>
+      <h2>The Full Story</h2>
+      <p>More than what fits on the home page — my journey, my values, and a few fun facts about me.</p>
+    </div>
+
+    <div class="about-inner" style="margin-bottom: 20px;">
+      <div class="about-photo"><img class="zoomable" src="about-photo.jpg" alt="A photo of the blog owner"></div>
+      <div>
+        <h3 style="margin-bottom:14px;">Soft-hearted, a little playful, always trying my best</h3>
+        <p style="color:var(--plum-soft); margin-bottom:14px;">I'm a girl who loves cats, books, pink things, cute stuff, sweets, hijabs, skirts, family time, dreams, and a little bit of shopping that my wallet probably doesn't appreciate. I may not always have everything figured out, but I'm learning and growing along the way.</p>
+        <blockquote>"I don't have to have everything figured out right now. I just need to keep moving forward, one step at a time."</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="scallop flip"></div>
+
+<section style="background:var(--cream);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">my journey</div>
+      <h2>A Little Timeline</h2>
+      <p>Some moments and milestones along the way.</p>
+    </div>
+    <ul class="timeline">
+      <li>
+        <h4>🎀 Found my love for hijabs</h4>
+        <p>Started collecting them — and my wallet has never recovered since. 😭</p>
+      </li>
+      <li>
+        <h4>📚 Got serious about school</h4>
+        <p>Started really thinking about becoming a CPA someday and working toward it.</p>
+      </li>
+      <li>
+        <h4>🧕 Grew closer to my faith</h4>
+        <p>Learned to lean on Allah more during the hard and confusing days.</p>
+      </li>
+      <li>
+        <h4>✨ Started this little corner of the internet</h4>
+        <p>Made this blog to share my dreams, favorites, and everyday thoughts. 🎀</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="scallop"></div>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">quick facts</div>
+      <h2>Fun Facts About Me</h2>
+      <p>Some random little things you might not know.</p>
+    </div>
+    <div class="fav-grid">
+      <div class="fav-card"><div class="fav-emoji">🌙</div><h4>Night Owl</h4><p>best ideas after midnight</p></div>
+      <div class="fav-card"><div class="fav-emoji">🫖</div><h4>Milk Tea &gt; Coffee</h4><p>always, no debate</p></div>
+      <div class="fav-card"><div class="fav-emoji">🌧️</div><h4>Rainy Days</h4><p>favorite kind of weather</p></div>
+      <div class="fav-card"><div class="fav-emoji">🎧</div><h4>Study Playlists</h4><p>can't focus without one</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="scallop flip"></div>
+
+<section style="background:var(--pink-card);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">what I believe</div>
+      <h2>Things I Hold Onto</h2>
+    </div>
+    <ul class="goal-list" style="max-width:560px; margin:0 auto;">
+      <li>Keeping my faith close, even on the hard days.</li>
+      <li>Being kind, even when it's difficult.</li>
+      <li>Family always comes first.</li>
+      <li>Growth over perfection — every single time.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<div class="page" id="page-loves" data-page="loves">
+<section id="loves-page" style="padding-top: 60px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">favorites, expanded</div>
+      <h2>Things I Love</h2>
+      <p>The full list of little things that make me happy — filter by category!</p>
+    </div>
+
+    <div class="spotlight-card">
+      <div class="spotlight-emoji">🧕</div>
+      <div>
+        <span class="spotlight-label">Currently obsessed with</span>
+        <h4>Pastel hijabs</h4>
+        <p>Specifically anything in blush pink or lilac chiffon. My collection (and my budget) knows no mercy. 😭🩷</p>
+      </div>
+    </div>
+
+    <div class="filter-row" id="lovesFilter">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="style">Style</button>
+      <button type="button" class="filter-btn" data-filter="food">Food</button>
+      <button type="button" class="filter-btn" data-filter="cozy">Cozy Things</button>
+      <button type="button" class="filter-btn" data-filter="hobbies">Hobbies</button>
+    </div>
+
+    <div class="fav-grid" id="lovesGrid">
+      <div class="fav-card" data-category="hobbies"><div class="fav-emoji">🐱</div><h4>Cats</h4><p>obviously</p></div>
+      <div class="fav-card" data-category="hobbies"><div class="fav-emoji">📚</div><h4>Book Lover</h4><p>any book, any time</p></div>
+      <div class="fav-card" data-category="style"><div class="fav-emoji">🧕</div><h4>Hijab Collector</h4><p>my wallet's biggest enemy</p></div>
+      <div class="fav-card" data-category="food"><div class="fav-emoji">🍪</div><h4>Biscoff Lover</h4><p>in basically anything</p></div>
+      <div class="fav-card" data-category="style"><div class="fav-emoji">🎀</div><h4>Pink Enthusiast</h4><p>everything, always</p></div>
+      <div class="fav-card" data-category="style"><div class="fav-emoji">👗</div><h4>Skirt Lover</h4><p>comfortable and pretty</p></div>
+      <div class="fav-card" data-category="cozy"><div class="fav-emoji">🧸</div><h4>Cute Stuff Collector</h4><p>and little collectibles</p></div>
+      <div class="fav-card" data-category="hobbies"><div class="fav-emoji">📷</div><h4>Photos</h4><p>keeping every memory</p></div>
+      <div class="fav-card" data-category="food"><div class="fav-emoji">🍦</div><h4>Ice Cream</h4><p>basically any flavor</p></div>
+      <div class="fav-card" data-category="cozy"><div class="fav-emoji">🕯️</div><h4>Quiet Nights In</h4><p>blanket + good playlist</p></div>
+      <div class="fav-card" data-category="hobbies"><div class="fav-emoji">✏️</div><h4>Cute Stationery</h4><p>pens, stickers, notebooks</p></div>
+      <div class="fav-card" data-category="cozy"><div class="fav-emoji">☕</div><h4>Milk Tea Dates</h4><p>with the people I love</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="page" id="page-blog" data-page="blog">
+<section id="blog-page" style="background:var(--pink-card); padding-top: 60px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">the full blog</div>
+      <h2>All Posts</h2>
+      <p>Every post so far, filterable by category.</p>
+    </div>
+
+    <div class="filter-row" id="blogFilter">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="life">Life</button>
+      <button type="button" class="filter-btn" data-filter="goals">Goals</button>
+      <button type="button" class="filter-btn" data-filter="happy">Genuinely Happy</button>
+    </div>
+
+    <div class="content-grid">
+      <div id="blogPageList">
+        <article class="post-card" data-category="life">
+          <div class="post-thumb"><img class="zoomable" src="post-life.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-body">
+            <div class="post-meta">Life</div>
+            <h3>🌷 My Life So Far</h3>
+            <p>My life so far? Hmm... I would say it's been a mix of good days, bad days, school stress, random happiness, and a lot of "what am I doing with my life?" moments. 😂</p>
+            <button type="button" class="read-more" data-post="bp-post-1" data-thumb="post-life.jpg" data-thumb-alt="My Life So Far">Read more <span>→</span></button>
+          </div>
+        </article>
+
+        <template id="bp-post-1">
+          <div class="modal-meta">Life</div>
+          <h2 class="modal-title">🌷 My Life So Far</h2>
+          <div class="modal-body">
+            <p>My life so far? Hmm... I would say it's been a mix of good days, bad days, school stress, random happiness, and a lot of "what am I doing with my life?" moments. 😂</p>
+            <p>I'm the type of person who can easily get affected by small things. It could be a problem at school, too much schoolwork, a misunderstanding, or sometimes I just overthink something for no reason. 😭 Sometimes one small problem happens and suddenly I'm thinking about ten other things at the same time.</p>
+            <p>But even though I get stressed easily, I always try my best to keep going. Whenever things get hard, I remind myself of Allah. I know I can't control everything that happens in my life, so I just try to trust Him and believe that things will be okay. My faith is one of the things that helps me get through difficult days.</p>
+            <p>I'm also still trying to figure myself out. I have a lot of things I want to do someday. I want to become a CPA, travel to different places, experience new things, make my family proud, and hopefully become a better person along the way.</p>
+            <p>And of course, there's my love for hijabs. 🧕😭</p>
+            <p>I love collecting them, and honestly, this is probably one of the reasons why my money disappears so quickly.</p>
+            <p>I know I still have a lot to learn. I don't have my whole life planned out, and sometimes I'm still confused about what I'm doing. But I think that's normal.</p>
+            <p>For now, I'm just trying to enjoy the good moments, learn from the bad ones, do my best in school, take care of the people I love, and keep trusting Allah.</p>
+            <p>I may not know exactly where I'll end up, but I'm excited to see where life takes me. 🩷</p>
+            <p>Still learning, still growing, and still trying my best. 🎀✨</p>
+          </div>
+        </template>
+
+        <article class="post-card" data-category="goals">
+          <div class="post-thumb"><img class="zoomable" src="post-goals.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-body">
+            <div class="post-meta">Goals</div>
+            <h3>My Goals for This School Year (and Beyond)</h3>
+            <p>I have a lot of things I want to achieve, but let's be honest, my first goal is probably just to survive school without losing my mind. 😭😂</p>
+            <button type="button" class="read-more" data-post="bp-post-2" data-thumb="post-goals.jpg" data-thumb-alt="My Dreams and Goals">Read more <span>→</span></button>
+          </div>
+        </article>
+
+        <template id="bp-post-2">
+          <div class="modal-meta">School Goals</div>
+          <h2 class="modal-title">My goals for this school year (and beyond)</h2>
+          <div class="modal-body">
+            <p>I have a lot of things I want to achieve, but let's be honest, my first goal is probably just to survive school without losing my mind. 😭😂</p>
+            <p><strong>1. Do Better in School</strong></p>
+            <p>I want to do better in my studies and actually understand my lessons, and manage my time better instead of always leaving things for the last minute.</p>
+            <p><strong>2. Improve My Grades</strong></p>
+            <p>I want to study more and prepare for exams instead of depending on my memory and prayers the night before. 😂</p>
+            <p><strong>3. Be More Confident</strong></p>
+            <p>I want to become more confident when speaking in front of people, especially during presentations and class activities.</p>
+            <p><strong>4. Save More Money</strong></p>
+            <p>I REALLY need to work on this one. 😭 Especially since I like hijabs. 🧕😭</p>
+            <p><strong>My Biggest Goal</strong></p>
+            <p>More than anything, I just want to become a better version of myself — make my family proud, keep my faith strong, do well in school, reach my dreams, and be happy with the person I become. I'll just take it one step at a time.</p>
+          </div>
+        </template>
+
+        <article class="post-card" data-category="happy">
+          <div class="post-thumb"><img class="zoomable" src="post-smile.jpg" alt="A photo of the blog owner"></div>
+          <div class="post-body">
+            <div class="post-meta">Genuinely Happy</div>
+            <h3>🎀 5 Things That Made Me Smile This Week</h3>
+            <p>This week wasn't perfect, but there were still a few things that made me happy. Sometimes it's the small things that make a normal week a little better.</p>
+            <button type="button" class="read-more" data-post="bp-post-3" data-thumb="post-smile.jpg" data-thumb-alt="5 Things That Made Me Smile This Week">Read more <span>→</span></button>
+          </div>
+        </article>
+
+        <template id="bp-post-3">
+          <div class="modal-meta">Genuinely Happy</div>
+          <h2 class="modal-title">🎀 5 Things That Made Me Smile This Week</h2>
+          <div class="modal-body">
+            <p>This week wasn't perfect, but there were still a few things that made me happy. Sometimes it's the small things that make a normal week a little better.</p>
+            <p><strong>1. Finishing a School Task</strong></p>
+            <p>Finally finishing a school task that I've been putting off felt SO good. 😭 Did I do it early? No. Did I finish it? Yes. So I'll take that as a win.</p>
+            <p><strong>2. Our Food Experiment</strong></p>
+            <p>I got to go out with some of my classmates for our Entrepreneur Week and test some foods we wanted to sell. IT WAS ACTUALLY GOOD! 😂</p>
+            <p><strong>3. Eating Good Food</strong></p>
+            <p>Eating something I really like after a long day instantly makes me feel better. 😭</p>
+            <p><strong>4. Laughing With My Friends</strong></p>
+            <p>Those random conversations that somehow end up in the most random laughs ever. 😭</p>
+            <p><strong>5. Having Some Quiet Time</strong></p>
+            <p>No assignments. No deadlines. Just peace. 😭🩷 Time to be thankful and remember Allah.</p>
+            <p><strong>💗 A Little Reminder</strong></p>
+            <p>Happiness doesn't always have to come from something big. Sometimes it's just the small things. 🩷✨</p>
+          </div>
+        </template>
+      </div>
+
+      <aside>
+        <div class="widget">
+          <h4>📁 Categories</h4>
+          <ul class="cat-list">
+            <li><a href="#">Life <em>4</em></a></li>
+            <li><a href="#">Dreams &amp; Goals <em>3</em></a></li>
+            <li><a href="#">Favorites <em>5</em></a></li>
+            <li><a href="#">School <em>2</em></a></li>
+          </ul>
+        </div>
+
+        <div class="widget">
+          <h4>📌 Pinned Lately</h4>
+          <div class="pin-grid">
+            <div class="pin-cell"><img class="zoomable" src="pin-1.jpg" alt="Pinned photo 1"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-2.jpg" alt="Pinned photo 2"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-3.jpg" alt="Pinned photo 3"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-4.jpg" alt="Pinned photo 4"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-5.jpg" alt="Pinned photo 5"></div>
+            <div class="pin-cell"><img class="zoomable" src="pin-6.png" alt="Pinned photo 6"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="page" id="page-contact" data-page="contact">
+<section id="contact-page" style="padding: 90px 0;">
+  <div class="wrap" style="max-width:620px; text-align:center;">
+    <div class="eyebrow" style="margin:0 auto 14px;">say hi ♡</div>
+    <h2 style="margin-bottom:14px;">Let's be friends!</h2>
+    <p style="color:var(--plum-soft); margin-bottom:34px;">Got a question, a hijab recommendation, or just want to say hi? I'd love to hear from you — find me on my socials below. 🩷</p>
+    <div class="say-hi-socials">
+      <a href="https://www.instagram.com/yl_raiii" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="igGradientContact" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFDD55"/>
+              <stop offset="25%" stop-color="#FF543E"/>
+              <stop offset="55%" stop-color="#C837AB"/>
+              <stop offset="100%" stop-color="#5851DB"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGradientContact)"/>
+          <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="4" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <circle cx="17" cy="7" r="1.1" fill="#fff"/>
+        </svg>
+        <span>Instagram</span>
+      </a>
+      <a href="https://www.facebook.com/sittierainisah.yahyalominog/" target="_blank" rel="noopener" aria-label="Facebook">
+        <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#1877F2"/>
+          <path fill="#fff" d="M15.5 12.5h-2.2V20h-3v-7.5H8.5v-2.6h1.8V8.3c0-1.8 1.1-3.3 3.6-3.3h2.2v2.5h-1.4c-.7 0-.9.3-.9.9v1.5h2.3l-.3 2.6z"/>
+        </svg>
+        <span>Facebook</span>
+      </a>
+    </div>
+
+    <div class="guestbook">
+      <h3>💌 Leave Me a Little Note</h3>
+      <!--
+        Notes are saved to Firebase Firestore and loaded back onto this page live,
+        so every visitor (including you) sees them here — no email needed.
+        You must plug in your own free Firebase project config below. See setup steps provided separately.
+      -->
+      <form class="guestbook-form" id="guestbookForm">
+        <input type="text" name="name" placeholder="Your name" required maxlength="40">
+        <input type="text" name="message" placeholder="Say something sweet…" required maxlength="280">
+        <button type="submit" class="btn btn-primary" style="padding:12px 22px;">Send 🩷</button>
+      </form>
+      <p class="guestbook-status" id="guestbookStatus" style="display:none; font-size:0.85rem; margin-top:-10px; margin-bottom:16px; text-align:center;"></p>
+      <ul class="guestbook-list" id="guestbookList">
+        <li class="guestbook-empty" id="guestbookEmpty">Loading notes…</li>
+      </ul>
+    </div>
+    <p style="text-align:center; font-size:0.72rem; color:var(--plum-soft); opacity:0.7; margin-top:10px;">Notes are public — please don't share personal info.</p>
+  </div>
+</section>
+
+<div class="scallop"></div>
+
+<section style="background:var(--cream); padding-top:60px;">
+  <div class="wrap" style="max-width:640px;">
+    <div class="section-head">
+      <div class="eyebrow">before you go</div>
+      <h2>A Few Questions</h2>
+    </div>
+    <details class="faq-item">
+      <summary>Do you reply to everyone?</summary>
+      <p>I try my best to! It might take me a little while since I'm also busy with school, but I do read every message. 🩷</p>
+    </details>
+    <details class="faq-item">
+      <summary>Can I request a topic for a future post?</summary>
+      <p>Yes please! Send it through my socials or leave a note above — I love hearing what you'd like to read about.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Where do you post the most?</summary>
+      <p>Instagram, usually! That's the best place to catch my day-to-day updates. 🎀</p>
+    </details>
+  </div>
+</section>
+</div>
 
 <div class="lightbox-overlay" id="lightboxOverlay">
   <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">✕</button>
@@ -753,7 +1180,7 @@
   </div>
 </div>
 
-<footer id="contact">
+<footer id="site-footer">
   <div class="wrap footer-inner">
     <a href="#home" class="brand"><span class="dot"></span> its me, rairai!</a>
     <div class="socials">
@@ -871,49 +1298,205 @@
     if(e.key === 'Escape' && lightboxOverlay.classList.contains('open')) closeLightbox();
   });
 
-  /* ---------- mobile menu toggle ---------- */
-  const menuToggle = document.getElementById('menuToggle');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const mobileSearchForm = document.getElementById('mobileSearchForm');
+  /* ---------- paged navigation (Home / About / Things I Love / Blog / Say Hi) ---------- */
+  const pageNames = ['home', 'about', 'loves', 'blog', 'contact'];
 
-  function openMenu(){
-    mobileMenu.classList.add('open');
-    menuToggle.setAttribute('aria-expanded', 'true');
-    menuToggle.setAttribute('aria-label', 'Close menu');
-    menuToggle.textContent = '✕';
+  function showPage(name){
+    if(pageNames.indexOf(name) === -1) name = 'home';
+
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    const target = document.getElementById('page-' + name);
+    if(target) target.classList.add('active');
+
+    document.querySelectorAll('nav ul a, .bottom-nav a').forEach(function(a){
+      a.classList.toggle('active-link', a.getAttribute('href') === '#' + name);
+    });
+
+    window.scrollTo(0, 0);
   }
 
-  function closeMenu(){
-    mobileMenu.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open menu');
-    menuToggle.textContent = '☰';
-  }
-
-  menuToggle.addEventListener('click', function(){
-    if(mobileMenu.classList.contains('open')){
-      closeMenu();
+  function navigateTo(name){
+    showPage(name);
+    if(history.pushState){
+      history.pushState({ page: name }, '', '#' + name);
     } else {
-      openMenu();
+      location.hash = name;
+    }
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){
+    const target = link.getAttribute('href').slice(1);
+    if(pageNames.indexOf(target) !== -1){
+      link.addEventListener('click', function(e){
+        e.preventDefault();
+        navigateTo(target);
+      });
     }
   });
 
-  mobileMenu.querySelectorAll('a').forEach(function(link){
-    link.addEventListener('click', closeMenu);
+  window.addEventListener('popstate', function(){
+    showPage((location.hash || '#home').slice(1));
   });
 
-  mobileSearchForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    const query = mobileSearchForm.querySelector('input').value.trim();
-    if(query){
-      alert('Searching for: ' + query);
+  showPage(pageNames.indexOf((location.hash || '#home').slice(1)) !== -1 ? (location.hash || '#home').slice(1) : 'home');
+
+  /* ---------- category filters (Things I Love & Blog pages) ---------- */
+  function setupFilter(rowId, itemsSelector){
+    const row = document.getElementById(rowId);
+    if(!row) return;
+    row.querySelectorAll('.filter-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        row.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        const filter = btn.getAttribute('data-filter');
+        document.querySelectorAll(itemsSelector).forEach(function(item){
+          const show = filter === 'all' || item.getAttribute('data-category') === filter;
+          item.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  }
+  setupFilter('lovesFilter', '#lovesGrid .fav-card');
+  setupFilter('blogFilter', '#blogPageList .post-card');
+
+</script>
+
+<script type="module">
+  /* =========================================================================
+     GUESTBOOK — powered by Firebase Firestore.
+     Notes are saved to your own free Firebase project and read back live,
+     so they show up right here on the page for every visitor (including you).
+
+     SETUP (one-time, ~5 minutes):
+     1. Go to https://console.firebase.google.com → Add project (free).
+     2. In your project, go to Build → Firestore Database → Create database
+        (start in "test mode" is simplest for a small personal blog).
+     3. Go to Project settings → General → scroll to "Your apps" → click the
+        </> (web) icon → register the app → copy the firebaseConfig object.
+     4. Paste your config into firebaseConfig below, replacing the placeholders.
+     5. In Firestore → Rules, use something like this so anyone can leave a
+        note but can't edit or delete others' notes:
+
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /guestbook/{noteId} {
+              allow read: if true;
+              allow create: if request.resource.data.name is string
+                            && request.resource.data.name.size() <= 40
+                            && request.resource.data.message is string
+                            && request.resource.data.message.size() <= 280;
+              allow update, delete: if false;
+            }
+          }
+        }
+     ========================================================================= */
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, serverTimestamp,
+    query, orderBy, limit, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const guestbookForm = document.getElementById('guestbookForm');
+  const guestbookList = document.getElementById('guestbookList');
+  const guestbookEmpty = document.getElementById('guestbookEmpty');
+  const guestbookStatus = document.getElementById('guestbookStatus');
+
+  function setGuestbookStatus(text, color){
+    if(!guestbookStatus) return;
+    guestbookStatus.textContent = text;
+    guestbookStatus.style.color = color;
+    guestbookStatus.style.display = 'block';
+  }
+
+  function timeAgo(date){
+    const s = Math.floor((Date.now() - date.getTime()) / 1000);
+    if(s < 60) return 'just now';
+    const m = Math.floor(s / 60);
+    if(m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60);
+    if(h < 24) return h + 'h ago';
+    const d = Math.floor(h / 24);
+    return d + 'd ago';
+  }
+
+  function renderNotes(docs){
+    guestbookList.innerHTML = '';
+    if(docs.length === 0){
+      const li = document.createElement('li');
+      li.className = 'guestbook-empty';
+      li.textContent = 'No notes yet — be the first to say hi! 🎀';
+      guestbookList.appendChild(li);
+      return;
     }
-    closeMenu();
-  });
+    docs.forEach(function(d){
+      const data = d.data();
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = data.name + ': ';
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(data.message || ''));
+      if(data.createdAt && data.createdAt.toDate){
+        const span = document.createElement('span');
+        span.style.cssText = 'display:block; font-size:0.72rem; color:var(--plum-soft); opacity:0.65; margin-top:4px;';
+        span.textContent = timeAgo(data.createdAt.toDate());
+        li.appendChild(span);
+      }
+      guestbookList.appendChild(li);
+    });
+  }
 
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
-  });
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const notesRef = collection(db, 'guestbook');
+    const notesQuery = query(notesRef, orderBy('createdAt', 'desc'), limit(50));
+
+    onSnapshot(notesQuery, function(snapshot){
+      renderNotes(snapshot.docs);
+    }, function(err){
+      console.error('Guestbook read failed:', err);
+      if(guestbookEmpty) guestbookEmpty.textContent = 'Notes couldn\'t load right now.';
+    });
+
+    if(guestbookForm){
+      guestbookForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = guestbookForm.elements['name'].value.trim();
+        const message = guestbookForm.elements['message'].value.trim();
+        if(!name || !message) return;
+
+        const submitBtn = guestbookForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        addDoc(notesRef, { name: name, message: message, createdAt: serverTimestamp() })
+          .then(function(){
+            guestbookForm.reset();
+            setGuestbookStatus('Sent! Thank you 💕', 'var(--pink-deeper)');
+          })
+          .catch(function(err){
+            console.error('Guestbook write failed:', err);
+            setGuestbookStatus('Hmm, that didn\'t send — please try again.', '#b3455e');
+          })
+          .finally(function(){
+            submitBtn.disabled = false;
+          });
+      });
+    }
+  } catch(err){
+    console.error('Firebase init failed — did you paste your config into firebaseConfig?', err);
+    if(guestbookEmpty) guestbookEmpty.textContent = 'Guestbook isn\'t set up yet.';
+  }
 </script>
 
 </body>
