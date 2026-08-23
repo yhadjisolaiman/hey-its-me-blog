@@ -500,6 +500,15 @@
   .cat-list li a em{ font-style:normal; background: var(--pink-card); color:var(--pink-deeper); border-radius:999px; padding: 1px 9px; font-size:0.75rem; }
 
   .pin-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .gallery-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .gallery-cell{
+    aspect-ratio: 1/1; border-radius: 14px; overflow:hidden;
+    background: linear-gradient(160deg, #FFE0EC, #FFB8CE);
+    border: 1.5px solid var(--border-soft);
+    box-shadow: 0 8px 18px var(--shadow-pink);
+  }
+  .gallery-cell img{ width:100%; height:100%; object-fit:cover; cursor: zoom-in; }
+  @media (max-width: 640px){ .gallery-grid{ grid-template-columns: repeat(2,1fr); gap: 12px; } }
   .pin-cell{
     aspect-ratio: 1/1.2; border-radius: 10px;
     background: linear-gradient(160deg, #FFE0EC, #FFB8CE);
@@ -588,6 +597,10 @@
           <div class="nav-preview"><span class="nav-preview-emoji">📖</span>Every post so far — life, goals, and little happy moments.</div>
         </li>
         <li>
+          <a href="#gallery">Gallery</a>
+          <div class="nav-preview"><span class="nav-preview-emoji">📸</span>Recent photos I've been snapping lately.</div>
+        </li>
+        <li>
           <a href="#contact">Say Hi</a>
           <div class="nav-preview"><span class="nav-preview-emoji">💌</span>Find my socials, leave a note, or ask a question.</div>
         </li>
@@ -602,6 +615,7 @@
   <a href="#about"><span class="bn-icon">🧕</span><span class="bn-label">About</span></a>
   <a href="#loves"><span class="bn-icon">🎀</span><span class="bn-label">Loves</span></a>
   <a href="#blog"><span class="bn-icon">📖</span><span class="bn-label">Blog</span></a>
+  <a href="#gallery"><span class="bn-icon">📸</span><span class="bn-label">Gallery</span></a>
   <a href="#contact"><span class="bn-icon">💌</span><span class="bn-label">Say Hi</span></a>
 </nav>
 
@@ -628,8 +642,8 @@
       <div class="sticker s1">✰ hello!</div>
       <div class="polaroid">
         <div class="tape"></div>
-        <img class="ph-photo zoomable" src="hero-photo.jpg" alt="A photo of the blog owner">
-        <figcaption>me, being me 💕</figcaption>
+        <img class="ph-photo zoomable" id="heroPhotoImg" src="hero-photo.jpg" alt="A photo of the blog owner">
+        <figcaption id="heroCaptionText">me, being me 💕</figcaption>
       </div>
       <div class="sticker s2">est. 2026</div>
     </div>
@@ -640,7 +654,7 @@
 
 <section class="about-band" id="about">
   <div class="wrap about-inner">
-    <div class="about-photo"><img class="zoomable" src="about-photo.jpg" alt="A photo of the blog owner"></div>
+    <div class="about-photo"><img class="zoomable js-about-photo" src="about-photo.jpg" alt="A photo of the blog owner"></div>
     <div>
       <div class="eyebrow">about me ♡</div>
       <h2>Soft-hearted, a little playful, always trying my best</h2>
@@ -873,12 +887,12 @@
         <div class="widget">
           <h4>📌 Pinned Lately</h4>
           <div class="pin-grid">
-            <div class="pin-cell"><img class="zoomable" src="pin-1.jpg" alt="Pinned photo 1"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-2.jpg" alt="Pinned photo 2"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-3.jpg" alt="Pinned photo 3"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-4.jpg" alt="Pinned photo 4"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-5.jpg" alt="Pinned photo 5"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-6.png" alt="Pinned photo 6"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="1" src="pin-1.jpg" alt="Pinned photo 1"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="2" src="pin-2.jpg" alt="Pinned photo 2"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="3" src="pin-3.jpg" alt="Pinned photo 3"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="4" src="pin-4.jpg" alt="Pinned photo 4"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="5" src="pin-5.jpg" alt="Pinned photo 5"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="6" src="pin-6.png" alt="Pinned photo 6"></div>
           </div>
         </div>
       </aside>
@@ -897,7 +911,7 @@
     </div>
 
     <div class="about-inner" style="margin-bottom: 20px;">
-      <div class="about-photo"><img class="zoomable" src="about-photo.jpg" alt="A photo of the blog owner"></div>
+      <div class="about-photo"><img class="zoomable js-about-photo" src="about-photo.jpg" alt="A photo of the blog owner"></div>
       <div>
         <h3 style="margin-bottom:14px;">Soft-hearted, a little playful, always trying my best</h3>
         <p style="color:var(--plum-soft); margin-bottom:14px;">I'm a girl who loves cats, books, pink things, cute stuff, sweets, hijabs, skirts, family time, dreams, and a little bit of shopping that my wallet probably doesn't appreciate. I may not always have everything figured out, but I'm learning and growing along the way.</p>
@@ -1135,15 +1149,37 @@
         <div class="widget">
           <h4>📌 Pinned Lately</h4>
           <div class="pin-grid">
-            <div class="pin-cell"><img class="zoomable" src="pin-1.jpg" alt="Pinned photo 1"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-2.jpg" alt="Pinned photo 2"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-3.jpg" alt="Pinned photo 3"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-4.jpg" alt="Pinned photo 4"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-5.jpg" alt="Pinned photo 5"></div>
-            <div class="pin-cell"><img class="zoomable" src="pin-6.png" alt="Pinned photo 6"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="1" src="pin-1.jpg" alt="Pinned photo 1"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="2" src="pin-2.jpg" alt="Pinned photo 2"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="3" src="pin-3.jpg" alt="Pinned photo 3"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="4" src="pin-4.jpg" alt="Pinned photo 4"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="5" src="pin-5.jpg" alt="Pinned photo 5"></div>
+            <div class="pin-cell"><img class="zoomable js-pin-photo" data-pin="6" src="pin-6.png" alt="Pinned photo 6"></div>
           </div>
         </div>
       </aside>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="page" id="page-gallery" data-page="gallery">
+<section id="gallery-page" style="padding: 60px 0 90px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="margin:0 auto 14px;">gallery ♡</div>
+      <h2>Recent Photos</h2>
+      <p>A little scroll of whatever I've been snapping lately.</p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="1" src="recent-1.jpg" alt="Recent photo 1"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="2" src="recent-2.jpg" alt="Recent photo 2"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="3" src="recent-3.jpg" alt="Recent photo 3"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="4" src="recent-4.jpg" alt="Recent photo 4"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="5" src="recent-5.jpg" alt="Recent photo 5"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="6" src="recent-6.jpg" alt="Recent photo 6"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="7" src="recent-7.jpg" alt="Recent photo 7"></div>
+      <div class="gallery-cell"><img class="zoomable js-recent-photo" data-recent="8" src="recent-8.jpg" alt="Recent photo 8"></div>
     </div>
   </div>
 </section>
@@ -1287,7 +1323,7 @@
   });
 
   /* ---------- scroll reveal ---------- */
-  const revealSelectors = '.section-head, .fav-card, .post-card, .widget, .spotlight-card, .polaroid, .about-photo, .timeline > li, .guestbook, .bullet-col li, .say-hi-socials';
+  const revealSelectors = '.section-head, .fav-card, .post-card, .widget, .spotlight-card, .polaroid, .about-photo, .timeline > li, .guestbook, .bullet-col li, .say-hi-socials, .gallery-cell';
   const revealEls = document.querySelectorAll(revealSelectors);
   if('IntersectionObserver' in window){
     revealEls.forEach(function(el){ el.classList.add('reveal'); });
@@ -1343,6 +1379,43 @@
     overlay.classList.remove('open');
     document.body.classList.remove('modal-locked');
     readingProgress.classList.remove('visible');
+  }
+
+  function openDynamicPost(title, categoryLabel, paragraphs, thumbSrc, thumbAlt){
+    modalContent.innerHTML = '';
+    const metaDiv = document.createElement('div');
+    metaDiv.className = 'modal-meta';
+    metaDiv.textContent = categoryLabel;
+    const h2 = document.createElement('h2');
+    h2.className = 'modal-title';
+    h2.textContent = title;
+    const bodyDiv = document.createElement('div');
+    bodyDiv.className = 'modal-body';
+    paragraphs.forEach(function(p){
+      const pEl = document.createElement('p');
+      pEl.textContent = p;
+      bodyDiv.appendChild(pEl);
+    });
+    modalContent.appendChild(metaDiv);
+    modalContent.appendChild(h2);
+    modalContent.appendChild(bodyDiv);
+
+    modalThumb.innerHTML = '';
+    if(thumbSrc){
+      const img = document.createElement('img');
+      img.src = thumbSrc;
+      img.alt = thumbAlt || '';
+      modalThumb.appendChild(img);
+    } else {
+      modalThumb.textContent = '📖';
+    }
+
+    overlay.classList.add('open');
+    document.body.classList.add('modal-locked');
+    modalClose.focus();
+    overlay.scrollTop = 0;
+    readingProgress.style.width = '0%';
+    readingProgress.classList.add('visible');
   }
 
   document.querySelectorAll('.read-more[data-post]').forEach(function(btn){
@@ -1401,7 +1474,7 @@
   });
 
   /* ---------- paged navigation (Home / About / Things I Love / Blog / Say Hi) ---------- */
-  const pageNames = ['home', 'about', 'loves', 'blog', 'contact'];
+  const pageNames = ['home', 'about', 'loves', 'blog', 'gallery', 'contact'];
 
   function showPage(name){
     if(pageNames.indexOf(name) === -1) name = 'home';
@@ -1477,7 +1550,9 @@
         </> (web) icon → register the app → copy the firebaseConfig object.
      4. Paste your config into firebaseConfig below, replacing the placeholders.
      5. In Firestore → Rules, use something like this so anyone can leave a
-        note but can't edit or delete others' notes:
+        note but can't edit or delete others' notes, and so the editable
+        photos/captions (saved from admin.html) can be read by visitors but
+        only changed by you (signed in):
 
         rules_version = '2';
         service cloud.firestore {
@@ -1490,6 +1565,14 @@
                             && request.resource.data.message.size() <= 280;
               allow update, delete: if false;
             }
+            match /content/{docId} {
+              allow read: if true;
+              allow write: if request.auth != null;
+            }
+            match /posts/{postId} {
+              allow read: if true;
+              allow write: if request.auth != null;
+            }
           }
         }
      ========================================================================= */
@@ -1497,7 +1580,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
   import {
     getFirestore, collection, addDoc, serverTimestamp,
-    query, orderBy, limit, onSnapshot
+    query, orderBy, limit, onSnapshot, doc
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -1581,17 +1664,121 @@
     });
   }
 
+  const CATEGORY_LABELS = { life: 'Life', goals: 'Goals', happy: 'Genuinely Happy' };
+
+  function renderDynamicPosts(docs){
+    const list = document.getElementById('blogPageList');
+    if(!list) return;
+    list.querySelectorAll('.dynamic-post').forEach(function(el){ el.remove(); });
+
+    docs.forEach(function(d){
+      const data = d.data();
+      const category = data.category || 'life';
+      const categoryLabel = CATEGORY_LABELS[category] || category;
+      const paragraphs = (data.body || '').split('\n').map(function(p){ return p.trim(); }).filter(Boolean);
+
+      const article = document.createElement('article');
+      article.className = 'post-card dynamic-post reveal in-view';
+      article.setAttribute('data-category', category);
+
+      const thumb = document.createElement('div');
+      thumb.className = 'post-thumb';
+      if(data.thumbnailUrl){
+        const img = document.createElement('img');
+        img.className = 'zoomable';
+        img.src = data.thumbnailUrl;
+        img.alt = data.title || '';
+        thumb.appendChild(img);
+      }
+      article.appendChild(thumb);
+
+      const body = document.createElement('div');
+      body.className = 'post-body';
+
+      const meta = document.createElement('div');
+      meta.className = 'post-meta';
+      meta.textContent = categoryLabel;
+      body.appendChild(meta);
+
+      const h3 = document.createElement('h3');
+      h3.textContent = data.title || 'Untitled';
+      body.appendChild(h3);
+
+      const excerpt = document.createElement('p');
+      excerpt.textContent = data.excerpt || paragraphs[0] || '';
+      body.appendChild(excerpt);
+
+      const readMore = document.createElement('button');
+      readMore.type = 'button';
+      readMore.className = 'read-more';
+      readMore.innerHTML = 'Read more <span>→</span>';
+      readMore.addEventListener('click', function(){
+        openDynamicPost(data.title || 'Untitled', categoryLabel, paragraphs, data.thumbnailUrl, data.title);
+      });
+      body.appendChild(readMore);
+
+      article.appendChild(body);
+      list.insertBefore(article, list.firstChild);
+    });
+  }
+
   try {
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const notesRef = collection(db, 'guestbook');
     const notesQuery = query(notesRef, orderBy('createdAt', 'desc'), limit(50));
 
+    /* ---- live site content (photos/captions edited from admin.html) ---- */
+    onSnapshot(doc(db, 'content', 'site'), function(snap){
+      if(!snap.exists()) return;
+      const data = snap.data();
+
+      if(data.heroPhotoUrl){
+        const img = document.getElementById('heroPhotoImg');
+        if(img) img.src = data.heroPhotoUrl;
+      }
+      if(data.heroCaption){
+        const cap = document.getElementById('heroCaptionText');
+        if(cap) cap.textContent = data.heroCaption;
+      }
+      if(data.aboutPhotoUrl){
+        document.querySelectorAll('.js-about-photo').forEach(function(img){
+          img.src = data.aboutPhotoUrl;
+        });
+      }
+      for(let n = 1; n <= 6; n++){
+        const url = data['pin' + n + 'Url'];
+        if(url){
+          document.querySelectorAll('.js-pin-photo[data-pin="' + n + '"]').forEach(function(img){
+            img.src = url;
+          });
+        }
+      }
+      for(let n = 1; n <= 8; n++){
+        const url = data['recentPhoto' + n + 'Url'];
+        if(url){
+          document.querySelectorAll('.js-recent-photo[data-recent="' + n + '"]').forEach(function(img){
+            img.src = url;
+          });
+        }
+      }
+    }, function(err){
+      console.error('Site content read failed:', err);
+    });
+
     onSnapshot(notesQuery, function(snapshot){
       renderNotes(snapshot.docs);
     }, function(err){
       console.error('Guestbook read failed:', err);
       if(guestbookEmpty) guestbookEmpty.textContent = 'Notes couldn\'t load right now.';
+    });
+
+    /* ---- dynamic blog posts (added from admin.html) ---- */
+    const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+    onSnapshot(postsQuery, function(snapshot){
+      renderDynamicPosts(snapshot.docs);
+    }, function(err){
+      console.error('Posts read failed:', err);
     });
 
     if(guestbookForm){
