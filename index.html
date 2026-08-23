@@ -1562,8 +1562,10 @@
      4. Paste your config into firebaseConfig below, replacing the placeholders.
      5. In Firestore → Rules, use something like this so anyone can leave a
         note but can't edit or delete others' notes, and so the editable
-        photos/captions (saved from admin.html) can be read by visitors but
-        only changed by you (signed in):
+        photos/captions/posts (saved from admin.html) can be read by visitors
+        but only changed by you (signed in). Photos are stored as embedded
+        image data right in these documents — there's no separate Storage
+        bucket or rules to set up:
 
         rules_version = '2';
         service cloud.firestore {
@@ -1577,6 +1579,10 @@
               allow update, delete: if false;
             }
             match /content/{docId} {
+              allow read: if true;
+              allow write: if request.auth != null;
+            }
+            match /photos/{photoId} {
               allow read: if true;
               allow write: if request.auth != null;
             }
@@ -1760,42 +1766,43 @@
     const notesRef = collection(db, 'guestbook');
     const notesQuery = query(notesRef, orderBy('createdAt', 'desc'), limit(50));
 
-    /* ---- live site content (photos/captions edited from admin.html) ---- */
+    /* ---- live site caption (edited from admin.html) ---- */
     onSnapshot(doc(db, 'content', 'site'), function(snap){
       if(!snap.exists()) return;
       const data = snap.data();
-
-      if(data.heroPhotoUrl){
-        const img = document.getElementById('heroPhotoImg');
-        if(img) img.src = data.heroPhotoUrl;
-      }
       if(data.heroCaption){
         const cap = document.getElementById('heroCaptionText');
         if(cap) cap.textContent = data.heroCaption;
       }
-      if(data.aboutPhotoUrl){
-        document.querySelectorAll('.js-about-photo').forEach(function(img){
-          img.src = data.aboutPhotoUrl;
-        });
-      }
-      for(let n = 1; n <= 6; n++){
-        const url = data['pin' + n + 'Url'];
-        if(url){
-          document.querySelectorAll('.js-pin-photo[data-pin="' + n + '"]').forEach(function(img){
-            img.src = url;
-          });
-        }
-      }
-      for(let n = 1; n <= 8; n++){
-        const url = data['recentPhoto' + n + 'Url'];
-        if(url){
-          document.querySelectorAll('.js-recent-photo[data-recent="' + n + '"]').forEach(function(img){
-            img.src = url;
-          });
-        }
-      }
     }, function(err){
       console.error('Site content read failed:', err);
+    });
+
+    /* ---- live site photos (edited from admin.html) ----
+       Each photo is saved as its own small Firestore document holding the actual
+       image data (not a link), so we just apply it to whichever element(s) match. */
+    function applyPhoto(photoId, dataUrl){
+      if(!dataUrl) return;
+      if(photoId === 'hero'){
+        const img = document.getElementById('heroPhotoImg');
+        if(img) img.src = dataUrl;
+      } else if(photoId === 'about'){
+        document.querySelectorAll('.js-about-photo').forEach(function(img){ img.src = dataUrl; });
+      } else if(photoId.indexOf('pin-') === 0){
+        const n = photoId.slice(4);
+        document.querySelectorAll('.js-pin-photo[data-pin="' + n + '"]').forEach(function(img){ img.src = dataUrl; });
+      } else if(photoId.indexOf('recent-') === 0){
+        const n = photoId.slice(7);
+        document.querySelectorAll('.js-recent-photo[data-recent="' + n + '"]').forEach(function(img){ img.src = dataUrl; });
+      }
+    }
+
+    onSnapshot(collection(db, 'photos'), function(snapshot){
+      snapshot.docChanges().forEach(function(change){
+        applyPhoto(change.doc.id, change.doc.data().dataUrl);
+      });
+    }, function(err){
+      console.error('Site photos read failed:', err);
     });
 
     onSnapshot(notesQuery, function(snapshot){

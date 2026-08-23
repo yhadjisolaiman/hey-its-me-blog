@@ -187,7 +187,7 @@
     </div>
 
     <p class="muted" style="text-align:center; margin-top:10px;">
-      Each photo uploads and goes live the moment you pick a file — no separate save step needed.
+      Each photo saves and goes live the moment you pick a file — no separate save step, and no waiting on an upload.
       Use "Remove photo" to take one down.
     </p>
   </div>
@@ -203,9 +203,6 @@
     getFirestore, doc, getDoc, setDoc,
     collection, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-  import {
-    getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-storage.js";
 
   /* Paste the SAME firebaseConfig you used in index.html */
   const firebaseConfig = {
@@ -218,13 +215,72 @@
     measurementId: "G-H9GEY9NX91"
   };
 
-  const MAX_FILE_MB = 8;
+  const MAX_FILE_MB = 20;
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const storage = getStorage(app);
   const contentRef = doc(db, 'content', 'site');
+
+  /* ---------- turn a picked file into a small embedded image (no upload, no link) ----------
+     Firestore documents top out at ~1MB, so instead of uploading to Storage and saving a
+     download URL, we resize + compress the photo right in the browser and save the actual
+     image data straight into Firestore. It's one fast write instead of three network trips. */
+
+  function readFileAsDataUrl(file){
+    return new Promise(function(resolve, reject){
+      const reader = new FileReader();
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = function(){ reject(new Error('Could not read that file.')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src){
+    return new Promise(function(resolve, reject){
+      const img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ reject(new Error('Could not read that image.')); };
+      img.src = src;
+    });
+  }
+
+  async function compressToDataUrl(file, maxDim, quality){
+    const rawDataUrl = await readFileAsDataUrl(file);
+    const img = await loadImage(rawDataUrl);
+    let { width, height } = img;
+    if(width > maxDim || height > maxDim){
+      if(width >= height){ height = Math.round(height * (maxDim / width)); width = maxDim; }
+      else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  /* Shrinks further (a few tries max) if the compressed image is still too big to store. */
+  async function compressWithinBudget(file, opts){
+    let maxDim = opts.maxDim;
+    let quality = opts.quality;
+    let dataUrl = await compressToDataUrl(file, maxDim, quality);
+    let attempts = 0;
+    while(dataUrl.length > opts.maxBytes && attempts < 4){
+      quality = Math.max(0.4, quality - 0.15);
+      maxDim = Math.round(maxDim * 0.85);
+      dataUrl = await compressToDataUrl(file, maxDim, quality);
+      attempts++;
+    }
+    if(dataUrl.length > opts.maxBytes){
+      throw new Error('TOO_LARGE');
+    }
+    return dataUrl;
+  }
+
+  const PHOTO_PROFILE = { maxDim: 1100, quality: 0.82, maxBytes: 700000 };
+  const THUMB_PROFILE = { maxDim: 640, quality: 0.78, maxBytes: 260000 };
+  const POST_THUMB_PROFILE = { maxDim: 900, quality: 0.8, maxBytes: 700000 };
 
   const loginCard = document.getElementById('loginCard');
   const editorArea = document.getElementById('editorArea');
@@ -239,7 +295,7 @@
   /* ---------- generic photo field (file input + preview + remove) ---------- */
 
   function createPhotoField(container, opts){
-    // opts: { label, storagePath, firestoreField }
+    // opts: { label, docId, profile }
     const wrap = document.createElement('div');
     wrap.className = 'field-row';
 
@@ -280,7 +336,7 @@
     wrap.appendChild(inputs);
     container.appendChild(wrap);
 
-    const field = { img, fileInput, removeBtn, statusEl, storagePath: opts.storagePath, firestoreField: opts.firestoreField };
+    const field = { img, fileInput, removeBtn, statusEl, docId: opts.docId, profile: opts.profile };
 
     fileInput.addEventListener('change', function(){
       const file = fileInput.files[0];
@@ -326,17 +382,19 @@
   async function uploadPhoto(field, file){
     field.fileInput.disabled = true;
     field.statusEl.style.color = 'var(--plum-soft)';
-    field.statusEl.textContent = 'Uploading…';
+    field.statusEl.textContent = 'Saving…';
     try{
-      const fileRef = storageRef(storage, field.storagePath);
-      await uploadBytesResumable(fileRef, file);
-      const url = await getDownloadURL(fileRef);
-      await setDoc(contentRef, { [field.firestoreField]: url }, { merge: true });
-      setFieldUrl(field, url);
-      setFieldStatus(field, 'Uploaded! 💕', true);
+      const dataUrl = await compressWithinBudget(file, field.profile);
+      await setDoc(doc(db, 'photos', field.docId), { dataUrl: dataUrl });
+      setFieldUrl(field, dataUrl);
+      setFieldStatus(field, 'Saved! 💕', true);
     } catch(err){
-      console.error('Upload failed:', err);
-      setFieldStatus(field, "Upload failed — please try again.", false);
+      console.error('Save failed:', err);
+      if(err && err.message === 'TOO_LARGE'){
+        setFieldStatus(field, "That photo is too detailed to save — try a simpler or smaller photo.", false);
+      } else {
+        setFieldStatus(field, "Couldn't save that photo — please try again.", false);
+      }
     } finally {
       field.fileInput.disabled = false;
       field.fileInput.value = '';
@@ -348,13 +406,7 @@
     field.statusEl.style.color = 'var(--plum-soft)';
     field.statusEl.textContent = 'Removing…';
     try{
-      try{
-        await deleteObject(storageRef(storage, field.storagePath));
-      } catch(storageErr){
-        // Fine if the file's already gone from Storage — still clear the site's reference to it.
-        console.warn('Storage delete skipped:', storageErr);
-      }
-      await setDoc(contentRef, { [field.firestoreField]: '' }, { merge: true });
+      await setDoc(doc(db, 'photos', field.docId), { dataUrl: '' });
       setFieldUrl(field, '');
       setFieldStatus(field, 'Removed.', true);
     } catch(err){
@@ -368,17 +420,17 @@
   /* ---------- build all the photo slots ---------- */
 
   const heroField = createPhotoField(document.getElementById('heroFieldWrap'), {
-    label: 'Home photo', storagePath: 'site-photos/hero', firestoreField: 'heroPhotoUrl'
+    label: 'Home photo', docId: 'hero', profile: PHOTO_PROFILE
   });
   const aboutField = createPhotoField(document.getElementById('aboutFieldWrap'), {
-    label: 'About photo', storagePath: 'site-photos/about', firestoreField: 'aboutPhotoUrl'
+    label: 'About photo', docId: 'about', profile: PHOTO_PROFILE
   });
 
   const pinFieldsWrap = document.getElementById('pinFields');
   const pinFields = {};
   for(let n = 1; n <= 6; n++){
     pinFields[n] = createPhotoField(pinFieldsWrap, {
-      label: 'Pin ' + n, storagePath: 'site-photos/pin-' + n, firestoreField: 'pin' + n + 'Url'
+      label: 'Pin ' + n, docId: 'pin-' + n, profile: THUMB_PROFILE
     });
   }
 
@@ -386,29 +438,34 @@
   const recentFields = {};
   for(let n = 1; n <= 8; n++){
     recentFields[n] = createPhotoField(recentFieldsWrap, {
-      label: 'Photo ' + n, storagePath: 'site-photos/recent-' + n, firestoreField: 'recentPhoto' + n + 'Url'
+      label: 'Photo ' + n, docId: 'recent-' + n, profile: THUMB_PROFILE
     });
   }
 
   /* ---------- load existing content ---------- */
 
+  async function loadPhotoField(field){
+    try{
+      const snap = await getDoc(doc(db, 'photos', field.docId));
+      setFieldUrl(field, snap.exists() ? (snap.data().dataUrl || '') : '');
+    } catch(err){
+      console.error('Failed to load photo ' + field.docId + ':', err);
+    }
+  }
+
   async function loadContent(){
     try {
       const snap = await getDoc(contentRef);
       const data = snap.exists() ? snap.data() : {};
-
       heroCaption.value = data.heroCaption || '';
-      setFieldUrl(heroField, data.heroPhotoUrl || '');
-      setFieldUrl(aboutField, data.aboutPhotoUrl || '');
-      for(let n = 1; n <= 6; n++){
-        setFieldUrl(pinFields[n], data['pin' + n + 'Url'] || '');
-      }
-      for(let n = 1; n <= 8; n++){
-        setFieldUrl(recentFields[n], data['recentPhoto' + n + 'Url'] || '');
-      }
     } catch(err){
       console.error('Failed to load content:', err);
     }
+
+    const allFields = [heroField, aboutField]
+      .concat(Object.values(pinFields))
+      .concat(Object.values(recentFields));
+    await Promise.all(allFields.map(loadPhotoField));
   }
 
   /* ---------- auth ---------- */
@@ -512,7 +569,6 @@
   const postAdminList = document.getElementById('postAdminList');
 
   let postsData = [];
-  let currentThumbPath = ''; // storage path for whichever post is currently being created/edited
 
   function slugify(text){
     return String(text || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'general';
@@ -544,7 +600,6 @@
     postSubmitBtn.textContent = 'Publish Post';
     postCancelBtn.style.display = 'none';
     postThumbStatus.textContent = '';
-    currentThumbPath = '';
     setPostThumbPreview('');
     postThumbFile.value = '';
   }
@@ -558,7 +613,6 @@
     postSubmitBtn.textContent = 'Save Changes';
     postCancelBtn.style.display = 'inline-flex';
     postThumbStatus.textContent = '';
-    currentThumbPath = p.thumbnailPath || ('site-photos/post-' + p.id);
     setPostThumbPreview(p.thumbnailUrl || '');
     postTitleInput.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -566,34 +620,34 @@
   postCancelBtn.addEventListener('click', resetPostForm);
 
   async function uploadPostThumb(file, postId){
-    const path = 'site-photos/post-' + postId;
     postThumbStatus.style.color = 'var(--plum-soft)';
-    postThumbStatus.textContent = 'Uploading…';
+    postThumbStatus.textContent = 'Saving…';
     postThumbFile.disabled = true;
     try{
-      const fileRef = storageRef(storage, path);
-      await uploadBytesResumable(fileRef, file);
-      const url = await getDownloadURL(fileRef);
-      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: url, thumbnailPath: path });
-      currentThumbPath = path;
-      setPostThumbPreview(url);
+      const dataUrl = await compressWithinBudget(file, POST_THUMB_PROFILE);
+      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: dataUrl });
+      setPostThumbPreview(dataUrl);
       postThumbStatus.style.color = 'var(--pink-deeper)';
-      postThumbStatus.textContent = 'Uploaded! 💕';
+      postThumbStatus.textContent = 'Saved! 💕';
     } catch(err){
-      console.error('Post thumbnail upload failed:', err);
-      postThumbStatus.style.color = '#b3455e';
-      postThumbStatus.textContent = 'Upload failed — please try again.';
+      console.error('Post thumbnail save failed:', err);
+      if(err && err.message === 'TOO_LARGE'){
+        postThumbStatus.style.color = '#b3455e';
+        postThumbStatus.textContent = 'That photo is too detailed to save — try a simpler or smaller photo.';
+      } else {
+        postThumbStatus.style.color = '#b3455e';
+        postThumbStatus.textContent = "Couldn't save that photo — please try again.";
+      }
     } finally {
       postThumbFile.disabled = false;
       postThumbFile.value = '';
     }
   }
 
-  async function removePostThumb(postId, path){
+  async function removePostThumb(postId){
     postThumbRemoveBtn.disabled = true;
     try{
-      try{ await deleteObject(storageRef(storage, path)); } catch(e){ console.warn('Storage delete skipped:', e); }
-      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: '', thumbnailPath: '' });
+      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: '' });
       setPostThumbPreview('');
       postThumbStatus.style.color = 'var(--pink-deeper)';
       postThumbStatus.textContent = 'Removed.';
@@ -627,9 +681,9 @@
 
   postThumbRemoveBtn.addEventListener('click', function(){
     const id = postIdInput.value;
-    if(!id || !currentThumbPath) return;
+    if(!id) return;
     if(!confirm('Remove this thumbnail?')) return;
-    removePostThumb(id, currentThumbPath);
+    removePostThumb(id);
   });
 
   postSubmitBtn.addEventListener('click', async function(){
@@ -656,7 +710,6 @@
         data.thumbnailUrl = '';
         const ref = await addDoc(collection(db, 'posts'), data);
         postIdInput.value = ref.id;
-        currentThumbPath = 'site-photos/post-' + ref.id;
         postSubmitBtn.textContent = 'Save Changes';
         postCancelBtn.style.display = 'inline-flex';
         setPostStatus('Published! You can now add a thumbnail below, or add another post. 💕', true);
@@ -713,9 +766,6 @@
       delBtn.addEventListener('click', async function(){
         if(!confirm('Delete this post? This can\'t be undone.')) return;
         try{
-          if(p.thumbnailPath){
-            try{ await deleteObject(storageRef(storage, p.thumbnailPath)); } catch(e){ console.warn('Storage delete skipped:', e); }
-          }
           await deleteDoc(doc(db, 'posts', p.id));
           if(postIdInput.value === p.id) resetPostForm();
         } catch(err){
