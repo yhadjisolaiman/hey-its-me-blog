@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — In My Own Little World</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-bg: #FFF3F6;
+    --pink-card: #FFE3EC;
+    --pink-deep: #FF7DA6;
+    --pink-deeper: #E85C8A;
+    --plum: #5B3244;
+    --plum-soft: #8A6270;
+    --cream: #FFFBF8;
+    --border-soft: #FBD2E1;
+    --shadow-pink: rgba(232, 92, 138, 0.18);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family:'Quicksand', sans-serif; background: var(--pink-bg); color: var(--plum);
+    line-height:1.6; min-height:100vh;
+  }
+  h1,h2,h3{ font-family:'Fredoka', sans-serif; font-weight:600; color: var(--plum); }
+  .wrap{ max-width: 640px; margin: 0 auto; padding: 40px 20px 80px; }
+  .card{
+    background: var(--cream); border: 1.5px solid var(--border-soft); border-radius: 18px;
+    padding: 26px; margin-bottom: 20px; box-shadow: 0 10px 24px var(--shadow-pink);
+  }
+  label{ display:block; font-weight:700; font-size:0.85rem; color: var(--plum-soft); margin-bottom:6px; }
+  input[type="email"], input[type="password"], input[type="text"], input[type="url"]{
+    width:100%; padding:12px 14px; border-radius: 12px; border: 1.5px solid var(--border-soft);
+    font-family:'Quicksand', sans-serif; font-size:0.95rem; color: var(--plum); background:#fff;
+    margin-bottom: 16px; outline:none;
+  }
+  input:focus{ border-color: var(--pink-deep); }
+  input[type="file"]{
+    width:100%; font-family:'Quicksand', sans-serif; font-size:0.85rem; color: var(--plum-soft);
+    margin-bottom: 10px;
+  }
+  input[type="file"]::file-selector-button{
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:0.82rem; color: var(--pink-deeper);
+    background: var(--pink-card); border: none; border-radius: 999px; padding: 8px 16px;
+    margin-right: 10px; cursor:pointer;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding: 12px 24px; border-radius: 999px;
+    font-weight:700; font-size:0.95rem; cursor:pointer; border:none;
+    background: var(--pink-deep); color:#fff; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 20px var(--shadow-pink); }
+  .btn:disabled{ opacity:0.6; cursor:default; transform:none; box-shadow:none; }
+  .btn-ghost{ background: transparent; color: var(--pink-deeper); border: 2px solid var(--pink-card); }
+  .btn-small{ padding: 7px 16px; font-size:0.8rem; }
+  .btn-small.danger{ color:#b3455e; border-color:#f6c9d4; }
+  .btn-small.danger:hover{ background:#b3455e; color:#fff; }
+  .field-row{ display:flex; gap:14px; align-items:flex-start; margin-bottom: 18px; }
+  .field-row .preview{
+    width: 64px; height: 64px; border-radius: 10px; background: var(--pink-card);
+    object-fit: cover; flex-shrink:0; border: 1.5px solid var(--border-soft);
+  }
+  .field-row .inputs{ flex:1; min-width:0; }
+  .field-row .inputs input{ margin-bottom: 0; }
+  .photo-actions{ margin: 8px 0 4px; }
+  .status{ font-size:0.85rem; margin-top:6px; min-height: 1.2em; }
+  .section-title{ font-size:1.1rem; margin-bottom: 14px; }
+  .muted{ color: var(--plum-soft); font-size:0.85rem; }
+  #loginCard{ text-align:center; }
+  #loginCard h1{ font-size:1.4rem; margin-bottom: 6px; }
+  #loginCard p{ color: var(--plum-soft); font-size:0.9rem; margin-bottom: 22px; }
+  #editorArea{ display:none; }
+  .top-bar{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; }
+  .top-bar h1{ font-size:1.3rem; }
+  textarea{
+    width:100%; padding:12px 14px; border-radius: 12px; border: 1.5px solid var(--border-soft);
+    font-family:'Quicksand', sans-serif; font-size:0.95rem; color: var(--plum); background:#fff;
+    margin-bottom: 16px; outline:none; min-height: 130px; resize: vertical; line-height:1.6;
+  }
+  textarea:focus{ border-color: var(--pink-deep); }
+  .hint{ color: var(--plum-soft); font-size: 0.8rem; margin: -10px 0 16px; }
+  .post-item{
+    display:grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items:center;
+    background:#fff; border: 1.5px solid var(--border-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .post-item-thumb{ width:56px; height:56px; border-radius:8px; object-fit:cover; background: var(--pink-card); }
+  .post-item-emoji{ width:56px; height:56px; border-radius:8px; background: var(--pink-card); display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
+  .post-item-info{ min-width:0; }
+  .post-item-info strong{ display:block; font-size:0.92rem; color: var(--pink-deeper); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .post-item-info span{ display:block; font-size:0.78rem; color: var(--plum-soft); margin-top:2px; }
+  .post-item-actions{ display:flex; gap:6px; }
+  .post-item-actions button{
+    border:none; background: var(--pink-card); color: var(--pink-deeper); font-weight:700;
+    font-size:0.76rem; padding: 6px 11px; border-radius: 999px; cursor:pointer; font-family:'Quicksand',sans-serif;
+  }
+  .post-item-actions button.danger{ color:#b3455e; }
+  .post-item-actions button:hover{ background: var(--pink-deep); color:#fff; }
+  .post-item-actions button.danger:hover{ background:#b3455e; }
+  .empty-note{ color: var(--plum-soft); font-size:0.88rem; text-align:center; padding: 10px 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="card" id="loginCard">
+    <h1>🔒 Admin</h1>
+    <p>Log in to edit your site's photos &amp; captions.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input type="email" id="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+      <button type="submit" class="btn" id="loginBtn" style="width:100%; justify-content:center;">Log In</button>
+      <p class="status" id="loginStatus"></p>
+    </form>
+  </div>
+
+  <div id="editorArea">
+    <div class="top-bar">
+      <h1>✏️ Edit Site Content</h1>
+      <button class="btn btn-ghost" id="logoutBtn">Log Out</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🏠 Home photo</h2>
+      <div id="heroFieldWrap"></div>
+      <label for="heroCaption">Caption</label>
+      <input type="text" id="heroCaption" placeholder="me, being me 💕" maxlength="60">
+      <button class="btn" id="saveCaptionBtn" style="width:100%; justify-content:center;">Save Caption 💾</button>
+      <p class="status" id="saveStatus" style="text-align:center;"></p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🧕 About photo</h2>
+      <p class="muted" style="margin-bottom:14px;">Used on both the Home and About pages.</p>
+      <div id="aboutFieldWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📌 Pinned photos</h2>
+      <p class="muted" style="margin-bottom:14px;">Your curated favorites — shown on the About and Blog pages.</p>
+      <div id="pinFields"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📸 Recent photos</h2>
+      <p class="muted" style="margin-bottom:14px;">Shown on the Gallery page — swap these out whenever.</p>
+      <div id="recentFields"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📖 Blog Posts</h2>
+      <p class="muted" style="margin-bottom:16px;">Write a new post, or click a post below to edit or delete it.</p>
+
+      <input type="hidden" id="postId">
+      <label for="postTitle">Title</label>
+      <input type="text" id="postTitle" placeholder="🎀 A little update">
+
+      <label for="postTag">Tag</label>
+      <input type="text" id="postTag" placeholder="e.g. Life, Goals, Travel, School...">
+      <p class="hint">Type any tag you like — new ones automatically get their own filter button on the Blog page.</p>
+
+      <label for="postExcerpt">Short preview</label>
+      <input type="text" id="postExcerpt" placeholder="One sentence shown on the post card">
+
+      <label for="postBody">Full post</label>
+      <textarea id="postBody" placeholder="Write your post here. Press Enter to start a new paragraph."></textarea>
+
+      <label>Thumbnail photo (optional)</label>
+      <div id="postThumbFieldWrap"></div>
+
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button class="btn" id="postSubmitBtn" style="flex:1; justify-content:center;">Publish Post</button>
+        <button class="btn btn-ghost" id="postCancelBtn" style="display:none;">Cancel</button>
+      </div>
+      <p class="status" id="postFormStatus"></p>
+
+      <hr style="border:none; border-top:1.5px dashed var(--border-soft); margin:24px 0;">
+
+      <h3 style="font-size:1rem; margin-bottom:12px; color:var(--pink-deeper);">Your Posts</h3>
+      <div id="postAdminList"><p class="empty-note">Loading…</p></div>
+    </div>
+
+    <p class="muted" style="text-align:center; margin-top:10px;">
+      Each photo uploads and goes live the moment you pick a file — no separate save step needed.
+      Use "Remove photo" to take one down.
+    </p>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc,
+    collection, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  import {
+    getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-storage.js";
+
+  /* Paste the SAME firebaseConfig you used in index.html */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDIKhN8ZpdYafj8jUbrTuRxq-_tJeJ3hzk",
+    authDomain: "n-my-own-little-world.firebaseapp.com",
+    projectId: "n-my-own-little-world",
+    storageBucket: "n-my-own-little-world.firebasestorage.app",
+    messagingSenderId: "551631892385",
+    appId: "1:551631892385:web:3e5f4971ce68af05c9e5e0",
+    measurementId: "G-H9GEY9NX91"
+  };
+
+  const MAX_FILE_MB = 8;
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const contentRef = doc(db, 'content', 'site');
+
+  const loginCard = document.getElementById('loginCard');
+  const editorArea = document.getElementById('editorArea');
+  const loginForm = document.getElementById('loginForm');
+  const loginStatus = document.getElementById('loginStatus');
+  const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const saveCaptionBtn = document.getElementById('saveCaptionBtn');
+  const saveStatus = document.getElementById('saveStatus');
+  const heroCaption = document.getElementById('heroCaption');
+
+  /* ---------- generic photo field (file input + preview + remove) ---------- */
+
+  function createPhotoField(container, opts){
+    // opts: { label, storagePath, firestoreField }
+    const wrap = document.createElement('div');
+    wrap.className = 'field-row';
+
+    const img = document.createElement('img');
+    img.className = 'preview';
+    img.style.display = 'none';
+    img.alt = opts.label;
+
+    const inputs = document.createElement('div');
+    inputs.className = 'inputs';
+
+    const label = document.createElement('label');
+    label.textContent = opts.label;
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+
+    const actions = document.createElement('div');
+    actions.className = 'photo-actions';
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-small danger';
+    removeBtn.textContent = 'Remove photo';
+    removeBtn.style.display = 'none';
+    actions.appendChild(removeBtn);
+
+    const statusEl = document.createElement('p');
+    statusEl.className = 'status';
+
+    inputs.appendChild(label);
+    inputs.appendChild(fileInput);
+    inputs.appendChild(actions);
+    inputs.appendChild(statusEl);
+
+    wrap.appendChild(img);
+    wrap.appendChild(inputs);
+    container.appendChild(wrap);
+
+    const field = { img, fileInput, removeBtn, statusEl, storagePath: opts.storagePath, firestoreField: opts.firestoreField };
+
+    fileInput.addEventListener('change', function(){
+      const file = fileInput.files[0];
+      if(!file) return;
+      if(!file.type.startsWith('image/')){
+        setFieldStatus(field, "That's not an image file — please pick a photo.", false);
+        fileInput.value = '';
+        return;
+      }
+      if(file.size > MAX_FILE_MB * 1024 * 1024){
+        setFieldStatus(field, 'That photo is over ' + MAX_FILE_MB + 'MB — please pick a smaller one.', false);
+        fileInput.value = '';
+        return;
+      }
+      uploadPhoto(field, file);
+    });
+
+    removeBtn.addEventListener('click', function(){
+      if(!confirm('Remove this photo?')) return;
+      removePhoto(field);
+    });
+
+    return field;
+  }
+
+  function setFieldStatus(field, message, ok){
+    field.statusEl.textContent = message;
+    field.statusEl.style.color = ok ? 'var(--pink-deeper)' : '#b3455e';
+  }
+
+  function setFieldUrl(field, url){
+    if(url){
+      field.img.src = url;
+      field.img.style.display = 'block';
+      field.removeBtn.style.display = 'inline-flex';
+    } else {
+      field.img.removeAttribute('src');
+      field.img.style.display = 'none';
+      field.removeBtn.style.display = 'none';
+    }
+  }
+
+  async function uploadPhoto(field, file){
+    field.fileInput.disabled = true;
+    field.statusEl.style.color = 'var(--plum-soft)';
+    field.statusEl.textContent = 'Uploading…';
+    try{
+      const fileRef = storageRef(storage, field.storagePath);
+      await uploadBytesResumable(fileRef, file);
+      const url = await getDownloadURL(fileRef);
+      await setDoc(contentRef, { [field.firestoreField]: url }, { merge: true });
+      setFieldUrl(field, url);
+      setFieldStatus(field, 'Uploaded! 💕', true);
+    } catch(err){
+      console.error('Upload failed:', err);
+      setFieldStatus(field, "Upload failed — please try again.", false);
+    } finally {
+      field.fileInput.disabled = false;
+      field.fileInput.value = '';
+    }
+  }
+
+  async function removePhoto(field){
+    field.removeBtn.disabled = true;
+    field.statusEl.style.color = 'var(--plum-soft)';
+    field.statusEl.textContent = 'Removing…';
+    try{
+      try{
+        await deleteObject(storageRef(storage, field.storagePath));
+      } catch(storageErr){
+        // Fine if the file's already gone from Storage — still clear the site's reference to it.
+        console.warn('Storage delete skipped:', storageErr);
+      }
+      await setDoc(contentRef, { [field.firestoreField]: '' }, { merge: true });
+      setFieldUrl(field, '');
+      setFieldStatus(field, 'Removed.', true);
+    } catch(err){
+      console.error('Remove failed:', err);
+      setFieldStatus(field, "Couldn't remove that photo — please try again.", false);
+    } finally {
+      field.removeBtn.disabled = false;
+    }
+  }
+
+  /* ---------- build all the photo slots ---------- */
+
+  const heroField = createPhotoField(document.getElementById('heroFieldWrap'), {
+    label: 'Home photo', storagePath: 'site-photos/hero', firestoreField: 'heroPhotoUrl'
+  });
+  const aboutField = createPhotoField(document.getElementById('aboutFieldWrap'), {
+    label: 'About photo', storagePath: 'site-photos/about', firestoreField: 'aboutPhotoUrl'
+  });
+
+  const pinFieldsWrap = document.getElementById('pinFields');
+  const pinFields = {};
+  for(let n = 1; n <= 6; n++){
+    pinFields[n] = createPhotoField(pinFieldsWrap, {
+      label: 'Pin ' + n, storagePath: 'site-photos/pin-' + n, firestoreField: 'pin' + n + 'Url'
+    });
+  }
+
+  const recentFieldsWrap = document.getElementById('recentFields');
+  const recentFields = {};
+  for(let n = 1; n <= 8; n++){
+    recentFields[n] = createPhotoField(recentFieldsWrap, {
+      label: 'Photo ' + n, storagePath: 'site-photos/recent-' + n, firestoreField: 'recentPhoto' + n + 'Url'
+    });
+  }
+
+  /* ---------- load existing content ---------- */
+
+  async function loadContent(){
+    try {
+      const snap = await getDoc(contentRef);
+      const data = snap.exists() ? snap.data() : {};
+
+      heroCaption.value = data.heroCaption || '';
+      setFieldUrl(heroField, data.heroPhotoUrl || '');
+      setFieldUrl(aboutField, data.aboutPhotoUrl || '');
+      for(let n = 1; n <= 6; n++){
+        setFieldUrl(pinFields[n], data['pin' + n + 'Url'] || '');
+      }
+      for(let n = 1; n <= 8; n++){
+        setFieldUrl(recentFields[n], data['recentPhoto' + n + 'Url'] || '');
+      }
+    } catch(err){
+      console.error('Failed to load content:', err);
+    }
+  }
+
+  /* ---------- auth ---------- */
+
+  onAuthStateChanged(auth, function(user){
+    if(user){
+      loginCard.style.display = 'none';
+      editorArea.style.display = 'block';
+      loadContent();
+    } else {
+      loginCard.style.display = 'block';
+      editorArea.style.display = 'none';
+    }
+  });
+
+  loginForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    loginBtn.disabled = true;
+    loginStatus.style.color = 'var(--plum-soft)';
+    loginStatus.textContent = 'Logging in…';
+
+    signInWithEmailAndPassword(
+      auth,
+      document.getElementById('email').value.trim(),
+      document.getElementById('password').value
+    ).then(function(){
+      loginStatus.textContent = '';
+    }).catch(function(err){
+      console.error(err);
+      loginStatus.style.color = '#b3455e';
+      loginStatus.textContent = 'Login failed — check your email and password.';
+    }).finally(function(){
+      loginBtn.disabled = false;
+    });
+  });
+
+  logoutBtn.addEventListener('click', function(){
+    signOut(auth);
+  });
+
+  /* ---------- caption save (the only remaining text field) ---------- */
+
+  saveCaptionBtn.addEventListener('click', function(){
+    saveCaptionBtn.disabled = true;
+    saveStatus.style.color = 'var(--plum-soft)';
+    saveStatus.textContent = 'Saving…';
+
+    setDoc(contentRef, { heroCaption: heroCaption.value.trim() }, { merge: true })
+      .then(function(){
+        saveStatus.style.color = 'var(--pink-deeper)';
+        saveStatus.textContent = 'Saved! Your site updates within a few seconds. 💕';
+      })
+      .catch(function(err){
+        console.error(err);
+        saveStatus.style.color = '#b3455e';
+        saveStatus.textContent = 'Save failed — please try again.';
+      })
+      .finally(function(){
+        saveCaptionBtn.disabled = false;
+      });
+  });
+
+  /* ---------- blog posts ---------- */
+
+  const postThumbWrap = document.getElementById('postThumbFieldWrap');
+  const postThumbPreview = document.createElement('img');
+  postThumbPreview.className = 'preview';
+  postThumbPreview.style.display = 'none';
+  const postThumbFile = document.createElement('input');
+  postThumbFile.type = 'file';
+  postThumbFile.accept = 'image/*';
+  const postThumbRemoveBtn = document.createElement('button');
+  postThumbRemoveBtn.type = 'button';
+  postThumbRemoveBtn.className = 'btn btn-small danger';
+  postThumbRemoveBtn.textContent = 'Remove photo';
+  postThumbRemoveBtn.style.display = 'none';
+  const postThumbStatus = document.createElement('p');
+  postThumbStatus.className = 'status';
+  const postThumbRow = document.createElement('div');
+  postThumbRow.className = 'field-row';
+  const postThumbInputsCol = document.createElement('div');
+  postThumbInputsCol.className = 'inputs';
+  postThumbInputsCol.appendChild(postThumbFile);
+  const postThumbActions = document.createElement('div');
+  postThumbActions.className = 'photo-actions';
+  postThumbActions.appendChild(postThumbRemoveBtn);
+  postThumbInputsCol.appendChild(postThumbActions);
+  postThumbInputsCol.appendChild(postThumbStatus);
+  postThumbRow.appendChild(postThumbPreview);
+  postThumbRow.appendChild(postThumbInputsCol);
+  postThumbWrap.appendChild(postThumbRow);
+
+  const postIdInput = document.getElementById('postId');
+  const postTitleInput = document.getElementById('postTitle');
+  const postTagInput = document.getElementById('postTag');
+  const postExcerptInput = document.getElementById('postExcerpt');
+  const postBodyInput = document.getElementById('postBody');
+  const postSubmitBtn = document.getElementById('postSubmitBtn');
+  const postCancelBtn = document.getElementById('postCancelBtn');
+  const postFormStatus = document.getElementById('postFormStatus');
+  const postAdminList = document.getElementById('postAdminList');
+
+  let postsData = [];
+  let currentThumbPath = ''; // storage path for whichever post is currently being created/edited
+
+  function slugify(text){
+    return String(text || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'general';
+  }
+
+  function setPostStatus(message, ok){
+    postFormStatus.textContent = message;
+    postFormStatus.style.color = ok ? 'var(--pink-deeper)' : '#b3455e';
+  }
+
+  function setPostThumbPreview(url){
+    if(url){
+      postThumbPreview.src = url;
+      postThumbPreview.style.display = 'block';
+      postThumbRemoveBtn.style.display = 'inline-flex';
+    } else {
+      postThumbPreview.removeAttribute('src');
+      postThumbPreview.style.display = 'none';
+      postThumbRemoveBtn.style.display = 'none';
+    }
+  }
+
+  function resetPostForm(){
+    postIdInput.value = '';
+    postTitleInput.value = '';
+    postTagInput.value = '';
+    postExcerptInput.value = '';
+    postBodyInput.value = '';
+    postSubmitBtn.textContent = 'Publish Post';
+    postCancelBtn.style.display = 'none';
+    postThumbStatus.textContent = '';
+    currentThumbPath = '';
+    setPostThumbPreview('');
+    postThumbFile.value = '';
+  }
+
+  function fillPostForm(p){
+    postIdInput.value = p.id;
+    postTitleInput.value = p.title || '';
+    postTagInput.value = p.categoryLabel || p.category || '';
+    postExcerptInput.value = p.excerpt || '';
+    postBodyInput.value = p.body || '';
+    postSubmitBtn.textContent = 'Save Changes';
+    postCancelBtn.style.display = 'inline-flex';
+    postThumbStatus.textContent = '';
+    currentThumbPath = p.thumbnailPath || ('site-photos/post-' + p.id);
+    setPostThumbPreview(p.thumbnailUrl || '');
+    postTitleInput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  postCancelBtn.addEventListener('click', resetPostForm);
+
+  async function uploadPostThumb(file, postId){
+    const path = 'site-photos/post-' + postId;
+    postThumbStatus.style.color = 'var(--plum-soft)';
+    postThumbStatus.textContent = 'Uploading…';
+    postThumbFile.disabled = true;
+    try{
+      const fileRef = storageRef(storage, path);
+      await uploadBytesResumable(fileRef, file);
+      const url = await getDownloadURL(fileRef);
+      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: url, thumbnailPath: path });
+      currentThumbPath = path;
+      setPostThumbPreview(url);
+      postThumbStatus.style.color = 'var(--pink-deeper)';
+      postThumbStatus.textContent = 'Uploaded! 💕';
+    } catch(err){
+      console.error('Post thumbnail upload failed:', err);
+      postThumbStatus.style.color = '#b3455e';
+      postThumbStatus.textContent = 'Upload failed — please try again.';
+    } finally {
+      postThumbFile.disabled = false;
+      postThumbFile.value = '';
+    }
+  }
+
+  async function removePostThumb(postId, path){
+    postThumbRemoveBtn.disabled = true;
+    try{
+      try{ await deleteObject(storageRef(storage, path)); } catch(e){ console.warn('Storage delete skipped:', e); }
+      await updateDoc(doc(db, 'posts', postId), { thumbnailUrl: '', thumbnailPath: '' });
+      setPostThumbPreview('');
+      postThumbStatus.style.color = 'var(--pink-deeper)';
+      postThumbStatus.textContent = 'Removed.';
+    } catch(err){
+      console.error('Post thumbnail remove failed:', err);
+      postThumbStatus.style.color = '#b3455e';
+      postThumbStatus.textContent = "Couldn't remove that photo — please try again.";
+    } finally {
+      postThumbRemoveBtn.disabled = false;
+    }
+  }
+
+  postThumbFile.addEventListener('change', function(){
+    const file = postThumbFile.files[0];
+    const id = postIdInput.value;
+    if(!file) return;
+    if(!file.type.startsWith('image/')){
+      postThumbStatus.style.color = '#b3455e';
+      postThumbStatus.textContent = "That's not an image file — please pick a photo.";
+      postThumbFile.value = '';
+      return;
+    }
+    if(!id){
+      postThumbStatus.style.color = '#b3455e';
+      postThumbStatus.textContent = 'Publish the post first, then add a thumbnail.';
+      postThumbFile.value = '';
+      return;
+    }
+    uploadPostThumb(file, id);
+  });
+
+  postThumbRemoveBtn.addEventListener('click', function(){
+    const id = postIdInput.value;
+    if(!id || !currentThumbPath) return;
+    if(!confirm('Remove this thumbnail?')) return;
+    removePostThumb(id, currentThumbPath);
+  });
+
+  postSubmitBtn.addEventListener('click', async function(){
+    const title = postTitleInput.value.trim();
+    const tagLabel = postTagInput.value.trim();
+    const excerpt = postExcerptInput.value.trim();
+    const body = postBodyInput.value.trim();
+    if(!title || !tagLabel || !excerpt || !body){
+      setPostStatus('Please fill in the title, tag, preview, and post body.', false);
+      return;
+    }
+    const id = postIdInput.value;
+    const category = slugify(tagLabel);
+    const data = { title: title, category: category, categoryLabel: tagLabel, excerpt: excerpt, body: body };
+
+    postSubmitBtn.disabled = true;
+    setPostStatus(id ? 'Saving…' : 'Publishing…', true);
+    try{
+      if(id){
+        await updateDoc(doc(db, 'posts', id), data);
+        setPostStatus('Post updated! 💕', true);
+      } else {
+        data.createdAt = serverTimestamp();
+        data.thumbnailUrl = '';
+        const ref = await addDoc(collection(db, 'posts'), data);
+        postIdInput.value = ref.id;
+        currentThumbPath = 'site-photos/post-' + ref.id;
+        postSubmitBtn.textContent = 'Save Changes';
+        postCancelBtn.style.display = 'inline-flex';
+        setPostStatus('Published! You can now add a thumbnail below, or add another post. 💕', true);
+      }
+    } catch(err){
+      console.error('Post save failed:', err);
+      setPostStatus("Hmm, that didn't save — please try again.", false);
+    } finally {
+      postSubmitBtn.disabled = false;
+    }
+  });
+
+  function renderPostAdminList(){
+    postAdminList.innerHTML = '';
+    if(postsData.length === 0){
+      postAdminList.innerHTML = '<p class="empty-note">No posts yet — write your first one above!</p>';
+      return;
+    }
+    postsData.forEach(function(p){
+      const row = document.createElement('div');
+      row.className = 'post-item';
+
+      let thumbEl;
+      if(p.thumbnailUrl){
+        thumbEl = document.createElement('img');
+        thumbEl.className = 'post-item-thumb';
+        thumbEl.src = p.thumbnailUrl;
+        thumbEl.alt = '';
+      } else {
+        thumbEl = document.createElement('div');
+        thumbEl.className = 'post-item-emoji';
+        thumbEl.textContent = '📖';
+      }
+
+      const info = document.createElement('div');
+      info.className = 'post-item-info';
+      const strong = document.createElement('strong');
+      strong.textContent = p.title || '(untitled)';
+      const span = document.createElement('span');
+      span.textContent = p.categoryLabel || p.category || '';
+      info.appendChild(strong);
+      info.appendChild(span);
+
+      const actions = document.createElement('div');
+      actions.className = 'post-item-actions';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', function(){ fillPostForm(p); });
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async function(){
+        if(!confirm('Delete this post? This can\'t be undone.')) return;
+        try{
+          if(p.thumbnailPath){
+            try{ await deleteObject(storageRef(storage, p.thumbnailPath)); } catch(e){ console.warn('Storage delete skipped:', e); }
+          }
+          await deleteDoc(doc(db, 'posts', p.id));
+          if(postIdInput.value === p.id) resetPostForm();
+        } catch(err){
+          console.error('Post delete failed:', err);
+        }
+      });
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(thumbEl);
+      row.appendChild(info);
+      row.appendChild(actions);
+      postAdminList.appendChild(row);
+    });
+  }
+
+  onSnapshot(query(collection(db, 'posts'), orderBy('createdAt', 'desc')), function(snap){
+    postsData = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); });
+    renderPostAdminList();
+  }, function(err){
+    console.error('Posts load failed:', err);
+    postAdminList.innerHTML = '<p class="empty-note">Couldn\'t load posts right now.</p>';
+  });
+</script>
+
+</body>
+</html>
